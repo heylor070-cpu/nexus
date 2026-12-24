@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS, muestra visual</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--a:#3d1f59;--b:#251845;--c:#c9a8ff}
+body.asi{--a:#064a30;--b:#0f2b1c;--c:#7fe0ac}
+body.lid{--a:#171719;--b:#0b0b0d;--c:#f1cd68}
+body.sup{--a:#8f1728;--b:#4d1119;--c:#ff9aa8}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,var(--a),var(--b) 60%,#08070c);min-height:100vh;color:#f6f4fa;font:15px/1.45 Congenial,Nunito,system-ui,sans-serif}
+button,select{font:inherit;color:inherit}
+header{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#0007;border-bottom:1px solid #ffffff30}
+header b{flex:1;letter-spacing:2px}
+select{max-width:60vw}
+select,#menu{background:#000a;border:1px solid var(--c);border-radius:8px;padding:8px}
+#menu{display:none}
+.app{display:grid;grid-template-columns:210px 1fr}
+nav{background:#0009;padding:8px 10px}
+nav h4{margin:16px 8px 6px;font-size:12px;color:#a9a4b6}
+nav button{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px}
+nav button.on{border-color:var(--c);background:var(--a)}
+main{padding:16px;min-width:0;display:grid;gap:14px;align-content:start}
+.id{display:flex;align-items:center;min-height:170px;border-radius:14px;overflow:hidden;background:var(--a);border:1px solid #ffffff40}
+.id svg{width:150px;height:150px;margin:10px 14px;flex:none}
+.id i{align-self:stretch;width:44px;transform:skewX(-24deg);background:linear-gradient(90deg,#777,#fff 45%,#8d8d93);box-shadow:16px 0 0 -0px #0004}
+.id div{flex:1;text-align:right;padding:16px 18px 16px 30px}
+.id h1{margin:0;font-size:clamp(19px,3.5vw,30px);text-transform:uppercase;line-height:1.1}
+.online{display:flex;flex-wrap:wrap;gap:8px}
+.online span{border:1px solid var(--k);border-radius:9px;padding:7px 12px;font-size:13px;opacity:.45}
+.online span.live{opacity:1;background:var(--k);box-shadow:0 0 14px var(--k);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.box{background:#0006;border:1px solid #ffffff24;border-radius:12px;padding:14px}
+.stats b{display:block;font-size:30px;color:var(--c)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+h3{margin:0 0 8px;font-size:16px}
+p{margin:4px 0;color:#cfcbd9}
+.lock{color:var(--c)}
+@media(max-width:700px){.app{grid-template-columns:165px 1fr}main{padding:10px}.face b,.face .duo b{font-size:12px}}
+@media(max-width:540px){
+.app{display:block}
+#menu{display:block}
+nav{display:none}
+nav.open{display:block}
+.id svg{width:96px;height:96px;margin:8px}
+.id i{width:20px}
+.id div{padding:10px 12px 10px 18px}
+}
+
+/* Fondo con la insignia */
+#bg{position:fixed;width:min(100vw,760px);aspect-ratio:1;right:-12%;bottom:-8%;opacity:.16;pointer-events:none;filter:drop-shadow(0 0 30px var(--c))}
+header,.app{position:relative}
+/* Relieve 3D */
+.box,.id,.online span{box-shadow:0 1px 0 #ffffff40 inset,0 6px 0 #0008,0 16px 28px #0009}
+.box{background:linear-gradient(145deg,#ffffff1c,#000a 55%);transition:transform .2s}
+.box:hover,.box:active{transform:translateY(-4px)}
+nav{box-shadow:8px 0 24px #0008}
+nav button.on{box-shadow:0 4px 0 #0008,0 0 16px var(--c)}
+h1,h3,.stats b{text-shadow:0 3px 0 #0008,0 0 18px #ffffff30}
+/* Identificación */
+.id{position:relative;min-height:200px;margin-bottom:6px;background:radial-gradient(circle at 18% 50%,#ffffff55,transparent 34%),linear-gradient(120deg,var(--a),var(--b));transform:perspective(900px) rotateX(var(--x,3deg)) rotateY(var(--y,0deg));transition:transform .15s}
+.id::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(2px 2px at 8% 20%,#fff,#0000),radial-gradient(2px 2px at 40% 80%,#fff,#0000),radial-gradient(3px 3px at 62% 18%,#fff,#0000),radial-gradient(2px 2px at 90% 75%,#fff,#0000),radial-gradient(3px 3px at 30% 12%,#fff,#0000);animation:twinkle 3s ease-in-out infinite alternate}
+.id svg{filter:drop-shadow(0 10px 6px #000b) drop-shadow(0 0 22px var(--c));animation:float 5s ease-in-out infinite}
+.label{margin:6px 0 -4px;font-size:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-8px) rotate(5deg)}}
+@keyframes twinkle{from{opacity:.25}}
+@keyframes shine{to{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pyr{display:grid;justify-items:center;gap:12px;perspective:900px;margin-bottom:18px}
+.lv{background:linear-gradient(160deg,#ffffff30,#0000 45%),var(--k);border-radius:10px;padding:10px;text-align:center;transform:rotateX(14deg);box-shadow:0 1px 0 #fff7 inset,0 9px 0 #0009,0 18px 24px #000a;color:var(--t,#fff)}
+.lv b{display:block;font-size:13px}
+.lv button{margin:5px 3px 0;background:#000a;color:#fff;border:1px solid #fff6;border-radius:8px;padding:4px 9px;cursor:pointer}
+.form{display:grid;gap:8px;margin-bottom:10px}
+.form input,.form select,.act{background:#000a;border:1px solid var(--c);border-radius:8px;padding:10px;max-width:100%;min-width:0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:9px;text-align:left;border-bottom:1px solid #fff2}
+td input{width:70px;background:#000a;border:1px solid #fff4;border-radius:6px;padding:5px}
+.act{margin:4px 6px 0 0;cursor:pointer}.act.on{background:var(--a)}
+.realm{padding:14px 4px 26px;margin-bottom:14px;border-radius:16px;border:1px solid #e7c25c66;background:radial-gradient(ellipse at 50% 0,#e7c25c40,#0000 45%),#05040a;text-align:center;overflow:hidden}
+.realm h2{margin:0 0 12px;font:400 52px/1.2 'Great Vibes',cursive;color:#ffe3a3;text-shadow:0 0 18px #e7a92c}
+.tier{margin:0 auto 5px;filter:drop-shadow(0 0 9px var(--g)) drop-shadow(0 8px 4px #000);transition:transform .2s}
+.tier:hover{transform:scale(1.025)}
+.tier>div,.face{clip-path:polygon(var(--d) 0,calc(100% - var(--d)) 0,100% 100%,0 100%)}
+.tier>div{padding:2px;background:linear-gradient(90deg,var(--g),#fff,var(--g))}
+.face{position:relative;min-height:104px;padding:10px 9%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 18% 60%,var(--g),#0000 45%),repeating-conic-gradient(from 0deg at 18% 55%,#ffffff1f 0 4deg,#0000 4deg 18deg),linear-gradient(100deg,var(--k),var(--mid,#07060c) 58%,var(--k));box-shadow:0 0 30px #000 inset}
+.face svg{position:absolute;left:8%;width:66px;height:66px;opacity:.6;filter:drop-shadow(0 0 8px var(--g))}
+.face b,.face span{position:relative;z-index:1;text-shadow:0 2px 6px #000,0 0 10px #000}
+.face b{font-size:14px;max-width:75%}
+.face button{margin:5px 3px 0;background:#000c;border:1px solid var(--g);border-radius:8px;padding:4px 9px;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:12px;padding:12px;border-radius:12px;border:1px solid var(--g);background:linear-gradient(180deg,#ffffff38,#0000 40%),linear-gradient(100deg,var(--k),var(--mid,#0b0910) 75%,var(--k));box-shadow:0 1px 0 #ffffff70 inset,0 7px 0 var(--k),0 9px 0 #0008,0 14px 20px #000a,0 0 14px var(--g)}
+.row>strong{font-size:24px;min-width:30px;color:#fff;text-shadow:0 0 10px var(--g)}
+.row div{flex:1;min-width:0}
+.row input{width:64px;background:#000a;border:1px solid var(--g);border-radius:8px;padding:8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:2px}
+.duo>div{padding:8px 4px;background:radial-gradient(circle at 50% 20%,var(--g),#0000 55%),var(--k);display:flex;flex-direction:column;align-items:center;min-width:0}
+.face .duo svg{position:static;width:40px;height:40px}.face .duo b{max-width:100%;font-size:12px}
+.sch{min-width:620px;table-layout:fixed}.sch td{border:1px solid var(--g);cursor:pointer;vertical-align:top;overflow-wrap:anywhere;font-size:13px}.sch th{color:var(--g)}
+.sch td span{display:block;background:#ffffff1c;border-radius:6px;padding:3px 5px;margin-bottom:3px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{background:#0008;border:1px solid #fff2;border-radius:8px;padding:8px 0}
+.cal button.on{border-color:var(--c);background:var(--a)}.cal .has{box-shadow:0 0 8px var(--c);font-weight:900}
+.pair{display:flex;gap:14px;justify-content:center;margin:0 -2px 5px}
+.pair .tier{flex:1;min-width:0;margin:0}.pair .face{clip-path:none;padding:10px 4px;height:100%}.pair .tier>div{clip-path:none;border-radius:8px;height:100%}
+.pair .face svg{position:static;width:46px;height:46px}.pair .face b{max-width:100%;font-size:12px}
+.sub{border:1px solid #ffffff30;border-radius:10px;padding:10px;margin-top:8px;background:#0006}
+textarea{background:#000a;border:1px solid var(--c);border-radius:8px;padding:10px;font:inherit;color:inherit;min-height:80px}
+.box img{max-width:100%;border-radius:8px}a{color:var(--c)}
+/* Color por cargo en menú y paneles */
+body{--s:#3b1d5c;--h:#7b42b8}body.asi{--s:#0c4430;--h:#168558}body.lid{--s:#2c2512;--h:#8a6d1c}body.sup{--s:#5c121e;--h:#b02a3e}
+nav{background:linear-gradient(160deg,var(--s),#0d0914 90%);border-right:2px solid var(--c);border-radius:0 16px 16px 0}
+nav button{margin-bottom:8px;border-color:#ffffff1f;background:linear-gradient(180deg,#ffffff1f,#0000 50%),var(--s);box-shadow:0 1px 0 #ffffff40 inset,0 4px 0 #000a}
+nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #000a}
+nav button.on{background:linear-gradient(180deg,#ffffff50,#0000 55%),var(--h);border-color:var(--c);box-shadow:0 1px 0 #fff8 inset,0 4px 0 var(--s),0 0 18px var(--c);font-weight:700;transform:translateX(6px)}
+.box{background:linear-gradient(150deg,#ffffff26,#0000 35%),linear-gradient(160deg,var(--s),#100b18);border-color:var(--c);box-shadow:0 1px 0 #ffffff50 inset,0 7px 0 var(--s),0 9px 0 #000a,0 18px 28px #000b}
+.stats,.two{row-gap:18px}
+.face b,.face span,.row b{text-shadow:none;color:var(--ink)}
+.row p,.row strong{color:var(--ink)!important;text-shadow:none}.face button,.row input{color:#fff}
+/* Menú y botones ligeros */
+nav{background:linear-gradient(180deg,var(--s),#0d0914);border:0;border-radius:0 22px 22px 0;padding:12px}
+nav h4{margin:20px 12px 6px;font-weight:400;color:#ffffff80}
+nav button,nav button:active,nav button.on{margin:2px 0;padding:10px 14px;border:0;border-radius:999px;background:transparent;box-shadow:none;transform:none;font-weight:400;transition:background .25s}
+nav button:hover,nav button:active{background:#ffffff14}
+nav button.on{background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff30,0 6px 18px #0005;font-weight:700}
+nav button.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:middle}
+.act{border:1px solid #ffffff2e;border-radius:999px;background:#ffffff17;padding:9px 16px;transition:background .25s}
+.act:hover,.act:active{background:#ffffff2e}.act.on{background:var(--h);border-color:transparent}
+.hidden{display:none!important}
+#login{max-width:420px;margin:12vh auto;padding:26px;border:1px solid var(--c);border-radius:20px;background:#0009}
+#login label{display:block;margin:14px 0 5px}#login input{width:100%;padding:13px;border-radius:10px;border:1px solid #ffffff40;background:#0008;color:#fff}
+#login button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:999px;background:var(--h);color:#fff}
+#status{text-align:center;padding:10px}#account{display:none}
+</style>
+</head>
+<body>
+<svg id="bg" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
+<section id="login">
+    <h2>Acceso institucional</h2>
+    <p class="muted">Autenticación mediante Firebase.</p>
+    <form id="loginForm" onsubmit="return false">
+      <label for="email">Correo electrónico</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Ingresar a NEXUS</button>
+    </form>
+  </section>
+<div id="status" role="status"></div>
+<div id="home" class="hidden">
+<span id="account"></span>
+<header>
+<button id="menu" aria-label="Abrir menú">☰</button>
+<b>NEXUS</b>
+<span id="who"></span><button type="button" id="logout" class="act">Salir</button>
+<select hidden id="role" aria-label="Ver como">
+<option value="coo">Coordinador General de Monitorías</option>
+<option value="asi">Asistente del Coordinador General de Monitorías</option>
+<option value="lid">Líder Principal de Monitores Administrativos</option>
+<option value="sup">Supervisor de Monitores Administrativos</option>
+</select>
+</header>
+<div class="app">
+<nav id="nav"></nav>
+<main>
+<section class="id"><svg id="sym" viewBox="-60 -60 120 120" role="img" aria-label="Símbolo del cargo"></svg><i></i><div><h1 id="title"></h1><p id="full"></p></div></section>
+<h2 class="label">En línea</h2>
+<div class="online" id="online"></div>
+<div id="view"></div>
+</main>
+</div>
+</div>
+<script>
+  document.getElementById("loginForm").addEventListener("submit", () => {
+    if (!window.nexusListo) {
+      document.getElementById("status").textContent =
+        "El script de Firebase no cargó. Abre la página en Chrome con internet o publícala en un hosting.";
+    }
+  });
+  </script>
+<script>
+const $=id=>document.getElementById(id);
+const roles={coo:'Coordinador General de Monitorías',asi:'Asistente del Coordinador General de Monitorías',lid:'Líder Principal de Monitores Administrativos',sup:'Supervisor de Monitores Administrativos'};
+
+function star(n,r,s){
+  let p='';
+  for(let i=0;i<n*2;i++){
+    const a=Math.PI*i/n-Math.PI/2, d=i%2?s:(n===8&&i%4?r*.65:r);
+    p+=(Math.cos(a)*d).toFixed(1)+','+(Math.sin(a)*d).toFixed(1)+' ';
+  }
+  return `<polygon points="${p}" fill="#d9dade" stroke="#8b8d94"/>`;
+}
+const ring='<circle r="52" fill="none" stroke="#ffffff80"/>';
+const symbols={
+  coo:ring+star(8,56,10),
+  asi:ring+'<path d="M8-40A42 42 0 1 0 38 20A34 34 0 0 1 8-40Z" fill="#d9dade"/><g transform="translate(14 -8)">'+star(4,16,4)+'</g>',
+  lid:ring+star(16,55,28)+'<circle r="22" fill="#c4c6cc" stroke="#111" stroke-width="3"/>',
+  sup:ring+'<circle r="28" fill="#cfd0d6"/><ellipse rx="50" ry="13" transform="rotate(-20)" fill="none" stroke="#eee" stroke-width="6"/><path d="M-27 9A28 28 0 0 0 26-10" fill="none" stroke="#cfd0d6" stroke-width="5"/>'
+};
+
+const menu={'Principal':['Inicio','Mi perfil'],'Jerarquía':['Pirámide','Ranking','Periodos'],'Operación':['Horas','Suspensiones','Horarios','Calendario'],'Comunicación':['Anuncios','Actas','Informes','Liderazgo','Casos']};
+const people=[[roles.coo,'#7b46b8'],[roles.asi,'#11784e'],[roles.lid,'#8a6d16'],[roles.sup+' (Soledad)','#a82034'],[roles.sup+' (Plaza)','#a82034'],[roles.sup+' (Colsamiro)','#a82034']];
+const mine={coo:0,asi:1,lid:2,sup:4};
+let page='Inicio';
+
+const card=(t,x)=>`<div class="box"><h3>${t}</h3><p>${x}</p></div>`;
+const home=()=>`<div class="stats">${[[M.filter(m=>!m.gone).length,'Monitores activos'],[susp.filter(x=>!x.p&&x.end>today()).length,'Suspendidos'],[ded.reduce((t,x)=>t+x.h,0)+' h','Horas descontadas'],[meet.filter(x=>x.d>=today()).length,'Reuniones próximas'],[1,'Ascensos en curso']].map(s=>`<div class="box"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div>
+<div class="two" style="margin-top:18px">${card('Próximas reuniones',meet.filter(x=>x.d>=today()).map(x=>`${x.d}, ${x.h}: ${esc(x.s)}`).join('<br>')||'No hay reuniones agendadas.')}${card('Últimos anuncios',ads.slice(-3).reverse().map(x=>x.t).join('<br>')||'No hay anuncios.')}${card('Ascensos en curso',prop?`${esc(M[prop.i].n)}: ${prop.done} de 3 filtros aprobados`:'No hay ascensos en curso.')}${card('Suspendidos',susp.filter(x=>!x.p&&x.end>today()).map(x=>`${esc(M[x.i].n)}, hasta ${x.end}`).join('<br>')||'No hay suspendidos.')}</div>`;
+
+function render(){
+  const r=$('role').value, sup=r==='sup';
+  document.body.className=r;
+  $('title').textContent=roles[r];
+  $('sym').innerHTML=$('bg').innerHTML=symbols[r];
+  if(sup&&(page==='Periodos'||page==='Liderazgo'))page='Inicio';
+  $('online').innerHTML=people.map((p,i)=>`<span class="${on.has(i)?'live':''}" style="--k:${p[1]}">${p[0]}</span>`).join('');
+  $('nav').innerHTML=Object.entries(menu).map(([g,items])=>`<h4>${g}</h4>`+items.filter(x=>!(sup&&(x==='Periodos'||x==='Liderazgo'))).map(x=>`<button class="${x===page?'on':''}">${x}</button>`).join('')).join('');
+  const views={Inicio:start,Horarios:schedules,Anuncios:announcements,Calendario:calendar,Liderazgo:leadership,Casos:caseView};
+  $('view').innerHTML=views[page]?views[page]():card(page,'Próximamente. Esta sección todavía no está activa.');
+}
+$('role').onchange=()=>{msg='';cell=null;edit=null;render();};
+$('menu').onclick=()=>$('nav').classList.toggle('open');
+$('nav').onclick=e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  page=e.target.textContent;
+  $('nav').classList.remove('open');
+  render();
+};
+const R=[['Coordinador General de Monitorías','#5b2a86'],['Asistente del Coordinador General de Monitorías','#0b5a3a'],['Líder Principal de Monitores Administrativos','#15130d'],['Supervisor de Monitores Administrativos','#9b1b2e'],['Líder de Sede','#1553a6'],['Monitor Destacado','#6d7178'],['Monitor Regular','#f2f2f2']];
+const M=[];
+M.length=0;
+let prop=null, note='', per='2025-3';
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const opts=R.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+
+function ascent(){
+  if(!prop) return `<p>${note||'Toca un líder de sede o un monitor en la pirámide para proponer su ascenso.'}</p>`;
+  const m=M[prop.i], me=window.myUid, mineProp=prop.by===me, votes=Object.values(prop.votes||{});
+  const locks=[1,2,3].map(f=>(f<=prop.done?'🔓':'🔒')+' Filtro '+f).join(' · ');
+  let body;
+  if(prop.voting){
+    body=`<p>Motivo: ${esc(prop.why.at(-1))}</p><p>Votos a favor: ${votes.filter(v=>v.v!=='no').length} de ${prop.done+1}</p>`+votes.filter(v=>v.why).map(v=>`<p>Otro motivo: ${esc(v.why)}</p>`).join('');
+    body+=mineProp?'<p>Tú propusiste: esperas los votos de los demás.</p>':prop.votes?.[me]?'<p>Ya votaste en este filtro.</p>':`<div class="form"><input id="why2" placeholder="Si eliges Otro, escribe tu motivo"><div><button class="act" data-v="yes">A favor</button><button class="act" data-v="no">No conforme</button><button class="act" data-v="other">Otro motivo</button></div></div>`;
+  }else body=mineProp?`<div class="form"><input id="why" placeholder="Motivo del filtro ${prop.done+1}"><button class="act" data-v="send">Agregar motivo</button></div>`:'<p>Esperando el motivo de quien propuso.</p>';
+  return `<h3>Ascenso de ${esc(m.n)}</h3><p>${locks}</p>${body}<p>${note}</p>`+(mineProp||role()==='coo'?'<button class="act" data-v="cancel">Cancelar ascenso</button>':'');
+}
+function pyramid(){
+  const name=i=>`<b>${R[i][0]}</b><span>${M.map((m,j)=>m.r===i&&!m.gone?`<button data-m="${j}">${esc(m.n)}</button>`:'').join('')}</span>`;
+  return `<div class="realm"><h2>Jerarquía</h2>${[[0],[1,2],[3],[4],[5],[6]].map((t,n)=>{const w=58+n*8.4,one=i=>`<div class="tier" style="${tone(i)}${t[1]?'':`;width:${w}%;--d:${(420/w).toFixed(2)}%`}"><div><div class="face">${emblem(i)}${name(i)}</div></div></div>`;return t[1]?`<div class="pair">${t.map(one).join('')}</div>`:one(t[0])}).join('')}</div>
+<div class="box">${ascent()}</div>
+<div class="box form" style="margin-top:14px"><h3>Registrar monitor</h3><input id="nom" placeholder="Nombre"><input id="ape" placeholder="Apellido"><select id="car">${opts}</select><button class="act" data-v="add">Agregar</button></div>`;
+}
+function ranking(){
+  const g=[0,1,1,2,3,4,5];
+  const l=M.map((m,i)=>[m,i]).filter(x=>!x[0].gone).sort((a,b)=>g[a[0].r]-g[b[0].r]||b[0].h-a[0].h);
+  return `<h3>Ranking</h3>`+l.map(([m,i],k)=>`<div class="row" style="${tone(m.r)}"><strong>${k+1}</strong><div><b>${esc(m.n)}</b><p style="color:#fff">${R[m.r][0]}</p></div><label>Horas <input type="number" min="0" data-h="${i}" value="${m.h}"></label><button class="act" data-del="${i}">Quitar</button></div>`).join('');
+}
+function periods(){
+  return ['2025-3','2026-1','2026-2','2026-3'].map(x=>`<button class="act ${x===per?'on':''}" data-p="${x}">${x}</button>`).join('')+
+  `<div class="box scroll" style="margin-top:14px"><h3>Periodo ${per}</h3><table><tr><th>Documento</th><th>Nombre completo</th><th>Programa</th><th>Horas</th><th>Descuento</th><th>Tipo</th></tr><tr><td>000000</td><td>Persona de ejemplo 1</td><td>Programa A</td><td>60</td><td>2</td><td>Administrativo</td></tr><tr><td>000001</td><td>Persona de ejemplo 2</td><td>Programa B</td><td>48</td><td>0</td><td>Académico</td></tr></table></div>`;
+}
+$('view').onclick=e=>{
+  const d=e.target.dataset;
+  if(d.p) per=d.p;
+  else if(d.m){
+    if(prop) note='Primero termina la propuesta abierta.';
+    else if(M[d.m].r<4) note='En esta muestra solo se ascienden líderes de sede y monitores.';
+    else {prop={i:+d.m,done:0,why:[],yes:0,no:0};note='';}
+  }
+  else if(d.v==='add'){
+    const n=($('nom').value.trim()+' '+$('ape').value.trim()).trim();
+    if(!$('nom').value.trim()||!$('ape').value.trim()) return;
+    M.push({n,r:+$('car').value,h:0});
+  }
+  else if(d.v==='cancel'){prop=null;note='Ascenso cancelado.';}
+  else if(d.v==='send'){
+    const w=$('why').value.trim();
+    if(!w) return;
+    if(prop.why.some(x=>x.toLowerCase()===w.toLowerCase())) note='El motivo debe ser diferente a los anteriores.';
+    else {prop.why.push(w);prop.voting=true;prop.yes=prop.no=0;note='';}
+  }
+  else if(d.v){
+    if(d.v==='no') prop.no++; else prop.yes++;
+    if(prop.yes>prop.done){
+      prop.done++;prop.voting=false;note='';
+      if(prop.done===3){M[prop.i].r--;note='Ascenso aprobado. La pirámide y el ranking ya se actualizaron.';prop=null;}
+    }else if(3-prop.no<prop.done+1){note='Propuesta rechazada.';prop=null;}
+  }
+  else return;
+  render();
+};
+$('view').onchange=e=>{
+  const i=e.target.dataset.h;
+  if(i){M[i].h=Math.max(0,+e.target.value);render();}
+};
+
+const why=Array.from({length:10},()=>[]);
+const cap={coo:10,asi:7,lid:8,sup:6}, me={coo:0,asi:1,lid:2,sup:3};
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const ded=[], susp=[], meet=[], sch={};
+let ed=null, msg='', sede='Plaza', cell=null, day=today(), month=new Date(new Date().setDate(1));
+const role=()=>$('role').value;
+const sel=(id,list)=>`<select id="${id}">${list.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+const targets=()=>M.map((m,i)=>[i,esc(m.n),m.r,m.gone]).filter(m=>!m[3]&&m[2]>me[role()]&&!(role()==='asi'&&m[2]<3));
+const left=i=>cap[role()]-ded.filter(x=>x.by===role()&&x.i===i&&x.d===today()).reduce((t,x)=>t+x.h,0);
+const reasons=h=>why[h-1].map((t,k)=>[k,t.replace(/\*(\d)/,' (+$1 días de suspensión)')]);
+function end(n){const d=new Date();while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--;}return iso(d);}
+function hours(){
+  return `<div class="box form"><h3>Descontar horas</h3><p>Tu tope: ${cap[role()]} h por monitor al día</p>${sel('hm',targets())}${sel('hh',why.slice(0,cap[role()]).map((x,i)=>[i+1,(i+1)+' h']))}${sel('hw',reasons(1))}<button class="act" data-a="ded">Registrar</button><p>${msg}</p></div>`+
+  ded.map(x=>`<div class="box">${esc(M[x.i].n)}: ${x.h} h. ${x.t}<p>${x.d}</p></div>`).join('');
+}
+function suspensions(){
+  const boss=role()!=='sup', now=today();
+  const item=(x,k)=>`<div class="sub">${esc(M[x.i].n)} (${R[M[x.i].r][0]})<p>${esc(x.t)}. Hasta ${x.end}</p>${x.p?'<b class="lock">Pendiente de aprobación</b>'+(boss?`<br><button class="act" data-a="ok" data-k="${k}">Aprobar</button><button class="act" data-a="no" data-k="${k}">Rechazar</button>`:''):''}</div>`;
+  const list=f=>susp.map((x,k)=>f(x)?item(x,k):'').join('')||'<p>Ninguna.</p>';
+  return `<div class="box form"><h3>${boss?'Registrar':'Sugerir'} suspensión</h3>${sel('sm',targets())}${sel('sw',['Incumplimiento de turno','Falta de respeto','Incumplimiento de normas','Otro'].map(x=>[x,x]))}<input id="so" placeholder="Si es otro, escribe el motivo">${sel('sd',[[2,'2 días'],[3,'3 días'],[4,'4 días'],[7,'1 semana']])}<label>Hasta <input type="date" id="se" value="${end(2)}"></label><button class="act" data-a="sus">${boss?'Registrar':'Sugerir'}</button><p>${msg}</p></div>
+<div class="box" style="margin-top:14px"><h3>Pendientes</h3>${list(x=>x.p)}</div><div class="box" style="margin-top:14px"><h3>Suspendidos actualmente</h3>${list(x=>!x.p&&x.end>now)}</div><div class="box" style="margin-top:14px"><h3>Historial cumplido</h3>${list(x=>!x.p&&x.end<=now)}</div>`;
+}
+const sedes={Soledad:['#3a070c','#ff5b68',18],Plaza:['#06183a','#5b9dff',18],Colsamiro:['#052a17','#48e090',16]};
+const days=['Lunes','Martes','Miércoles','Jueves','Viernes'];
+function schedules(){
+  const [k,g,last]=sedes[sede];
+  let t='<tr><th>Hora</th>'+days.map(d=>`<th>${d}</th>`).join('')+'</tr>';
+  for(let h=8;h<last;h++) t+=`<tr><th>${h}:00 a ${h+1}:00</th>`+days.map((d,n)=>{const id=sede+'|'+n+'|'+h;return `<td data-a="cell" data-k="${id}">${(sch[id]||[]).map(x=>`<span>${esc(x)}</span>`).join('')||'+'}</td>`}).join('')+'</tr>';
+  let form='';
+  if(cell){const [,n,h]=cell.split('|'),l=sch[cell]||[];
+    form=`<div class="box form"><h3>${days[n]}, ${h}:00 a ${+h+1}:00</h3>${l.map((x,i)=>`<div>${esc(x)} <button class="act" data-a="edit" data-k="${i}">Editar</button><button class="act" data-a="del" data-k="${i}">Eliminar</button></div>`).join('')}${l.length<5||ed!==null?`<input id="sn" placeholder="Nombre y apellido" value="${ed===null?'':esc(l[ed]||'')}"><button class="act" data-a="add">${ed===null?'Agregar':'Guardar cambio'}</button>`:'<p>Bloque completo (5 de 5).</p>'}</div>`;}
+  return Object.keys(sedes).map(x=>`<button class="act ${x===sede?'on':''}" data-a="sede" data-k="${x}">${x}</button>`).join('')+`<div class="box scroll" style="--g:${g};background:linear-gradient(150deg,#000 45%,${k});margin:12px 0"><table class="sch">${t}</table></div>${form}`;
+}
+function calendar(){
+  const y=month.getFullYear(),m=month.getMonth(),edit=role()==='coo'||role()==='asi';
+  let c=['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')+'<i></i>'.repeat((month.getDay()+6)%7);
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=iso(new Date(y,m,d));c+=`<button class="${k===day?'on ':''}${meet.some(x=>x.d===k)?'has':''}" data-a="day" data-k="${k}">${d}</button>`;}
+  const show=l=>l.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)).map(x=>`<p>${x.d}, ${x.h}. ${x.type}: ${esc(x.s)}. ${esc(x.n)}</p>`).join('')||'<p>Sin reuniones.</p>';
+  return `<div class="box"><button class="act" data-a="mon" data-k="-1">‹</button><button class="act" data-a="mon" data-k="1">›</button><h3>${month.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</h3><div class="cal">${c}</div></div>`+
+  (edit?`<div class="box form"><h3>Agendar el ${day}</h3>${sel('mt',[['Reunión con el monitor','Reunión con el monitor'],['Reunión mensual','Reunión mensual']])}<input type="time" id="mh"><input id="ms" placeholder="Asunto"><input id="mn" placeholder="Nota (opcional)"><button class="act" data-a="meet">Agendar</button></div>`:'')+
+  `<div class="box"><h3>Agenda del día</h3>${show(meet.filter(x=>x.d===day))}<h3>Próximas reuniones del mes</h3>${show(meet.filter(x=>x.d>today()&&x.d.slice(0,7)===iso(month).slice(0,7)))}</div>`;
+}
+const base=$('view').onclick;
+$('view').onclick=e=>{
+  const el=e.target.closest('[data-a]');
+  if(!el) return base(e);
+  const a=el.dataset.a,k=el.dataset.k,v=id=>$(id).value.trim();
+  msg='';
+  if(a==='ded'){
+    if(!v('hm')) return;
+    const i=+v('hm'),h=+v('hh'),raw=why[h-1][+v('hw')];
+    if(h>left(i)) msg=`Hoy solo te quedan ${left(i)} h para este monitor.`;
+    else{
+      const t=raw.replace(/\*\d/,''),n=raw.match(/\*(\d)/);
+      ded.push({i,h,t,by:role(),d:today()});
+      if(n) susp.push({i,t,end:end(+n[1]),p:role()==='sup'});
+      msg='Descuento registrado.'+(n?' Este motivo también genera suspensión.':'');
+    }
+  }
+  if(a==='sus'){
+    const t=v('sw')==='Otro'?v('so'):v('sw');
+    if(!v('sm')||!t||!v('se')){msg='Completa monitor, motivo y fecha.';}
+    else susp.push({i:+v('sm'),t,end:v('se'),p:role()==='sup'});
+  }
+  if(a==='ok') susp[k].p=false;
+  if(a==='no') susp.splice(k,1);
+  if(a==='sede'){sede=k;cell=null;ed=null;}
+  if(a==='cell'){cell=k;ed=null;}
+  if(a==='add'&&v('sn')&&window.nexusSch){
+    const name=v('sn'),i=ed;ed=null;$('sn').value='';
+    nexusSch(cell,l=>{if(i===null){if(l.length>=5) throw new Error('El bloque ya tiene 5 monitores.');l.push(name);}else l[i]=name;return l;});
+  }
+  if(a==='del'&&window.nexusSch){
+    const name=sch[cell][k];ed=null;
+    if(confirm('¿Eliminar a '+name+' de este bloque?')) nexusSch(cell,l=>{const i=l.indexOf(name);if(i>-1)l.splice(i,1);return l;});
+  }
+  if(a==='edit') ed=+k;
+  if(a==='day') day=k;
+  if(a==='mon') month.setMonth(month.getMonth()+ +k);
+  if(a==='meet'){
+    if(!v('mh')||!v('ms')) return;
+    return nexusSave('reuniones',null,{fecha:day,hora:v('mh'),tipo:v('mt'),asunto:v('ms'),nota:v('mn')});
+  }
+  render();
+};
+$('view').addEventListener('change',e=>{
+  if(e.target.id==='hh') $('hw').innerHTML=reasons(+e.target.value).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+  if(e.target.id==='sd') $('se').value=end(+e.target.value);
+});
+const ads=[],acts=[],reqs=[],leads=[],cases=[];
+let pick=iso(new Date()),vm=new Date(new Date().setDate(1)),edit=null;
+const short={coo:'Coordinador',asi:'Asistente',lid:'Líder Principal',sup:'Supervisor'};
+const inp=(id,t,v='')=>`<input id="${id}" placeholder="${t}" value="${v}">`;
+const area=(id,t,v='')=>`<textarea id="${id}" placeholder="${t}">${v}</textarea>`;
+const btn=(a,t,k='')=>`<button class="act" data-a="${a}" data-k="${k}">${t}</button>`;
+const panel=(t,l)=>`<div class="box" style="margin-top:14px"><h3>${t}</h3>${l||'<p>Todavía no hay nada.</p>'}</div>`;
+const form=(t,x)=>`<div class="box form"><h3>${t}</h3>${x}<p>${msg}</p></div>`;
+function cal(list){
+  const y=vm.getFullYear(),m=vm.getMonth();
+  let c=['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')+'<i></i>'.repeat((vm.getDay()+6)%7);
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=iso(new Date(y,m,d));c+=`<button class="${k===pick?'on ':''}${list.some(x=>x.d===k)?'has':''}" data-a="c_day" data-k="${k}">${d}</button>`;}
+  return `<div class="box" style="margin-bottom:14px">${btn('c_mon','‹',-1)}${btn('c_mon','›',1)}<h3>${vm.toLocaleDateString('es-CO',{month:'long',year:'numeric'})}</h3><div class="cal">${c}</div></div>`;
+}
+function announcements(){
+  return form('Nuevo anuncio',inp('t','Título')+area('x','Contexto')+btn('c_ad','Publicar'))+
+  panel('Anuncios publicados',ads.map((a,k)=>`<div class="sub"><b>${a.t}</b><p>${a.x}</p><p>${short[a.by]}, ${a.d}</p>${role()!=='sup'?btn('c_delad','Eliminar',k):''}</div>`).reverse().join(''));
+}
+function minutes(){
+  return cal(acts)+(role()==='asi'?form('Subir acta del '+pick,inp('t','Título')+area('x','Contexto')+'<label>Foto o archivo <input type="file" id="f"></label>'+inp('u','Enlace de Google Drive (opcional)')+btn('c_act','Subir')):'')+
+  panel('Actas',acts.map(a=>`<div class="sub"><b>${a.t}</b><p>${a.d}</p><p>${a.x}</p>${a.img?`<img src="${a.img}" alt="Evidencia del acta">`:''}${a.name?`<p>Archivo: <a href="${a.file}" download="${a.name}">${a.name}</a></p>`:''}${a.u?`<a href="${a.u}" target="_blank" rel="noopener">Abrir en Drive</a>`:''}</div>`).reverse().join(''));
+}
+function reports(){
+  const sups=['Soledad','Plaza','Colsamiro'].map(x=>['sup|'+x,'Supervisor '+x]);
+  const to={coo:[['asi|',short.asi],['lid|',short.lid],...sups,['all|','Los tres supervisores']],lid:[['asi|',short.asi],...sups,['all|','Los tres supervisores']],asi:[['lid|',short.lid],...sups,['all|','Los tres supervisores']]}[role()];
+  const mine=reqs.map((q,k)=>[q,k]).filter(([q])=>role()==='coo'||q.by===role()||q.to===role());
+  const body=q=>{const l=ded.filter(x=>x.by===q.to),by={};l.forEach(x=>by[x.i]=(by[x.i]||0)+x.h);
+    return Object.entries(by).map(([i,h])=>`<p>${esc(M[i].n)}: ${h} h</p>`).join('')+`<b>Total: ${l.reduce((t,x)=>t+x.h,0)} h</b>`;};
+  return (to?form('Solicitar informe de descuentos',sel('rt',to)+btn('c_req','Solicitar')):'')+
+  panel('Solicitudes',mine.map(([q,k])=>`<div class="sub"><b>${short[q.by]} pide a ${q.name}</b>${q.sent?body(q):q.to===role()?btn('c_send','Enviar informe',k):'<p>Pendiente de envío.</p>'}</div>`).reverse().join(''));
+}
+const lf=['Temas tratados','Contexto','Resumen','Acuerdos','Pendientes'];
+function leadership(){
+  return cal(leads)+(role()==='asi'?form('Reunión de liderazgo del '+pick,lf.map((t,i)=>area('l'+i,t)).join('')+btn('c_lead','Guardar')):'')+
+  panel('Reuniones guardadas',leads.map(a=>`<div class="sub"><b>${a.d}</b>${lf.map((t,i)=>a.v[i]?`<p><b>${t}:</b> ${a.v[i]}</p>`:'').join('')}</div>`).reverse().join(''));
+}
+function caseView(){
+  const c=edit===null?{t:'',x:'',y:''}:cases[edit];
+  return form(edit===null?'Nuevo caso':'Editar caso',inp('t','Título del caso',c.t)+area('x','Descripción',c.x)+area('y','Solución propuesta',c.y)+btn('c_case',edit===null?'Publicar':'Guardar cambios'))+
+  panel('Casos',cases.map((c,k)=>`<div class="sub"><b>${c.t}</b><p>${c.x}</p><p>Solución: ${c.y}</p><p>Publicado por ${short[c.by]}</p>${c.mine?btn('c_edit','Editar',k):''}${role()==='coo'||role()==='asi'?btn('c_delc','Eliminar',k):''}</div>`).reverse().join(''));
+}
+function profile(){
+  const l=ded.filter(x=>x.by===role());
+  return `<div class="box"><h3>Nombre y apellido</h3><p>${esc(myName)}</p></div>`+
+  panel('Horas que has descontado: '+l.reduce((t,x)=>t+x.h,0)+' h',l.map(x=>`<div class="sub">${esc(M[x.i].n)}: ${x.h} h. ${x.t}<p>${x.d}</p></div>`).join(''));
+}
+let myName='';
+function startApp(k,n,campus){
+  $('role').value=k;myName=n;
+  mine.sup={soledad:3,plaza:4,colsamiro:5}[campus]??4;
+  $('who').textContent=$('full').textContent=n;
+  page='Inicio';$('role').onchange();
+}
+const start=()=>`<div class="two">${card('Próximas reuniones',meet.filter(x=>x.d>=today()).map(x=>`${x.d}, ${x.h}: ${esc(x.s)}`).join('<br>')||'No hay reuniones agendadas.')}${card('Últimos anuncios',ads.slice(-3).reverse().map(x=>x.t).join('<br>')||'No hay anuncios.')}</div>`;
+const on=new Set();
+const prev=$('view').onclick;
+$('view').onclick=e=>{
+  const el=e.target.closest('[data-a]');
+  if(!el||!el.dataset.a.startsWith('c_')) return prev(e);
+  const a=el.dataset.a.slice(2),k=el.dataset.k,v=id=>esc($(id).value.trim());
+  msg='';
+  const need=()=>{msg='Completa el título y el texto.';render();};
+  if(a==='day') pick=k;
+  if(a==='mon') vm.setMonth(vm.getMonth()+ +k);
+  if(a==='ad'){if(!v('t')||!v('x'))return need();if(window.nexusAds){nexusAds.add($('t').value.trim(),$('x').value.trim());$('t').value=$('x').value='';return;}}
+  if(a==='delad'){nexusAds.del(ads[k].id);return;}
+  if(a==='act'){
+    if(!v('t')||!v('x'))return need();
+    const f=$('f').files[0],url=f?URL.createObjectURL(f):'',img=f&&f.type.startsWith('image/'),u=v('u');
+    acts.push({t:v('t'),x:v('x'),d:pick,img:img?url:'',file:url,name:f&&!img?esc(f.name):'',u:u.startsWith('https://')?u:''});
+  }
+  if(a==='req'){
+    const [to,sede]=$('rt').value.split('|');
+    (to==='all'?['Soledad','Plaza','Colsamiro'].map(x=>['sup',x]):[[to,sede]]).forEach(([t,x])=>reqs.push({by:role(),to:t,name:short[t]+(x?' '+x:'')}));
+  }
+  if(a==='send') reqs[k].sent=true;
+  if(a==='lead'){const x=lf.map((t,i)=>v('l'+i));if(!x.some(Boolean))return;return nexusSave('liderazgo',null,{fecha:pick,textos:lf.map((t,i)=>$('l'+i).value.trim())});}
+  if(a==='case'){
+    if(!v('t')||!v('x'))return need();
+    const c={t:v('t'),x:v('x'),y:v('y')};
+    const id=edit===null?null:cases[edit].id;edit=null;
+    return nexusSave('casos',id,{titulo:$('t').value.trim(),descripcion:$('x').value.trim(),solucion:$('y').value.trim()});
+  }
+  if(a==='edit') edit=+k;
+  if(a==='delc'){edit=null;if(confirm('¿Eliminar este caso?')) nexusDel('casos',cases[k].id);return;}
+  render();
+};
+
+render();
+const id=document.querySelector('.id');
+id.onpointermove=e=>{
+  const b=id.getBoundingClientRect();
+  id.style.setProperty('--y',((e.clientX-b.left)/b.width-.5)*10+'deg');
+  id.style.setProperty('--x',(.5-(e.clientY-b.top)/b.height)*10+'deg');
+};
+id.onpointerleave=()=>id.removeAttribute('style');
+// En teléfonos: vista tipo tablet
+if(window.screen&&screen.width<600) document.querySelector('meta[name=viewport]').content='width=600';
+</script>
+<script type="module">
+  // 1) Sustituye los valores de ejemplo por la configuración web de tu app Firebase.
+  // La configuración web de Firebase identifica el proyecto; no pegues aquí contraseñas
+  // de usuarios, claves de servicio ni archivos privados.
+  const firebaseConfig = {
+  apiKey: "AIzaSyAGzWt8rAodv4KYctfFM7_QFGX6xU-7lHE",
+  authDomain: "nexus-monitorias.firebaseapp.com",
+  projectId: "nexus-monitorias",
+  storageBucket: "nexus-monitorias.firebasestorage.app",
+  messagingSenderId: "685588658487",
+  appId: "1:685588658487:web:a7395588a798179179c2b2"
+};
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  import {
+  getFirestore,
+  doc,
+  getDoc,
+  collection,
+  getDocs,
+  addDoc,
+  setDoc,
+  deleteDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+  const status = document.getElementById("status");
+  
+  const login = document.getElementById("login");
+  const home = document.getElementById("home");
+  const usersSection = document.getElementById("usersSection");
+const openUsers = document.getElementById("openUsers");
+const backHome = document.getElementById("backHome");
+  const form = document.getElementById("loginForm");
+  let auth = null;
+  let db = null;
+window.nexusListo = true;
+  try {
+    if (Object.values(firebaseConfig).some(v => String(v).startsWith("REEMPLAZAR_"))) {
+      status.textContent = "Falta incorporar la configuración web de Firebase.";
+    } else {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+      onAuthStateChanged(auth, async user => {
+  if (user) {
+    login.classList.add("hidden");
+    home.classList.add("hidden");
+    status.textContent = "Verificando permisos...";
+
+    try {
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (!userSnap.exists() || userSnap.data().active !== true) {
+        await signOut(auth);
+        status.textContent = "Acceso no autorizado.";
+        return;
+      }
+
+      const profile = userSnap.data();
+const userRole = String(profile.role || "").trim().toLowerCase();
+
+const allowedRoles = [
+  "coordinador",
+  "asistente",
+  "lider_principal",
+  "supervisor"
+];
+
+console.log("ROL LEÍDO:", JSON.stringify(userRole));
+console.log("TIPO:", typeof userRole);
+console.log("ROLES PERMITIDOS:", allowedRoles);
+
+if (!allowedRoles.includes(userRole)) {
+  await signOut(auth);
+  status.textContent = "Cargo no autorizado.";
+  return;
+}
+
+      
+      home.classList.remove(
+  "role-coordinador",
+  "role-asistente",
+  "role-lider",
+  "role-supervisor"
+);
+
+const homeRoleClasses = {
+  coordinador: "role-coordinador",
+  asistente: "role-asistente",
+  lider_principal: "role-lider",
+  supervisor: "role-supervisor"
+};
+
+home.classList.add(homeRoleClasses[userRole]);
+
+      document.body.classList.remove(
+  "role-coordinador",
+  "role-asistente",
+  "role-lider",
+  "role-supervisor"
+);
+      document.body.classList.add(homeRoleClasses[userRole]);
+
+      document.getElementById("account").textContent =
+  `${profile.displayName || user.email} · ${userRole}`;
+
+      status.textContent = "";
+      home.classList.remove("hidden");
+
+      // NUEVO: abrir el diseño con el cargo real
+      startApp({coordinador:"coo",asistente:"asi",lider_principal:"lid",supervisor:"sup"}[userRole],
+        profile.fullName || profile.displayName || user.email, String(profile.campus || "").toLowerCase());
+      connectAds(user, profile);
+      connectSchedules();
+      connectMore(user, profile);
+      window.myUid = user.uid;
+
+    } catch (error) {
+      status.textContent = "No fue posible verificar el acceso.";
+      console.error("ERROR DE VERIFICACIÓN:", error.code, error.message);
+status.textContent = "Error: " + error.code;
+    }
+
+  } else {
+    home.classList.add("hidden");
+    login.classList.remove("hidden");
+    status.textContent = "";
+  }
+});
+
+          }
+  } catch (error) {
+    status.textContent = "No se pudo iniciar Firebase. Revisa la configuración del proyecto.";
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    
+    if (!auth) {
+      status.textContent = "Primero hay que completar la configuración de Firebase.";
+      return;
+    }
+    status.textContent = "Verificando acceso…";
+    try {
+      await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("password").value);
+      status.textContent = "";
+    } catch (error) {
+  console.error("Error de inicio de sesión:", error);
+  status.textContent = "Detalle: " + (error.message || String(error));
+    }
+    });
+
+  document.getElementById("logout").addEventListener("click", async () => {
+    if (auth) { await signOut(auth); location.reload(); }
+  });
+
+  // ANUNCIOS conectados a la colección "announcements"
+  let stopAds = null;
+  function connectAds(user, profile) {
+    if (stopAds) stopAds();
+    const short = {coordinador:"coo",asistente:"asi",lider_principal:"lid",supervisor:"sup"};
+    stopAds = onSnapshot(collection(db, "announcements"), snap => {
+      ads.length = 0;
+      snap.docs.map(d => ({id:d.id, ...d.data()}))
+        .sort((a,b) => (a.createdAt?.toMillis?.()||0) - (b.createdAt?.toMillis?.()||0))
+        .forEach(d => ads.push({id:d.id, t:esc(d.title||""), x:esc(d.content||""), by:short[d.authorRole]||"sup",
+          d:d.createdAt?.toDate ? d.createdAt.toDate().toLocaleDateString("es-CO") : ""}));
+      if (page === "Anuncios" || page === "Inicio") render();
+    }, error => alert("No se pudieron cargar los anuncios: " + error.message));
+    window.nexusAds = {
+      add: (title, content) => addDoc(collection(db, "announcements"), {
+        title, content, author:user.uid, authorName:profile.fullName || profile.displayName || "Usuario NEXUS",
+        authorRole:profile.role || "", createdAt:serverTimestamp()
+      }).catch(e => alert("No se pudo publicar: " + e.message)),
+      del: id => { if (confirm("¿Eliminar este anuncio?")) deleteDoc(doc(db, "announcements", id)).catch(e => alert("No se pudo eliminar: " + e.message)); }
+    };
+  }
+  import { onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  // HORARIOS conectados a la colección "schedules" (mismo formato que ya usabas)
+  let stopSch = null;
+  function connectSchedules() {
+    if (stopSch) stopSch();
+    stopSch = onSnapshot(collection(db, "schedules"), snap => {
+      Object.keys(sch).forEach(k => delete sch[k]);
+      snap.forEach(d => {
+        const [loc, day, hour] = d.id.split("_");
+        const name = loc.charAt(0).toUpperCase() + loc.slice(1);
+        sch[`${name}|${days.indexOf(day)}|${hour}`] = d.data().monitors || [];
+      });
+      if (page !== "Horarios") return;
+      const typed = document.getElementById("sn")?.value;
+      render();
+      const input = document.getElementById("sn");
+      if (input && typed) input.value = typed;
+    }, error => alert("No se pudieron cargar los horarios: " + error.message));
+    window.nexusSch = (key, change) => {
+      const [name, n, h] = key.split("|");
+      const location = name.toLowerCase(), day = days[n], hour = Number(h);
+      const ref = doc(db, "schedules", `${location}_${day}_${hour}`);
+      runTransaction(db, async t => {
+        const current = await t.get(ref);
+        const monitors = change([...(current.data()?.monitors || [])]);
+        t.set(ref, { location, day, hour, monitors, updatedAt: serverTimestamp() });
+      }).catch(e => alert("No se pudo guardar: " + e.message));
+    };
+  }
+  import { runTransaction, updateDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  // PIRÁMIDE, RANKING Y ASCENSOS en la colección "pyramidMembers"
+  const KEYS = ["coordinador","asistente","lider_principal","supervisor","lider_sede","destacado","regular"];
+  const VOTERS = 3; // cuentas que pueden votar además de quien propone
+  let stopPyr = null;
+  function connectPyramid() {
+    if (stopPyr) stopPyr();
+    stopPyr = onSnapshot(collection(db, "pyramidMembers"), snap => {
+      const docs = snap.docs.map(d => ({id:d.id, ...d.data()}))
+        .sort((a,b) => (a.createdAt?.toMillis?.() ?? Date.now()) - (b.createdAt?.toMillis?.() ?? Date.now()));
+      M.forEach(m => m.gone = true);
+      prop = null;
+      docs.forEach(d => {
+        let i = M.findIndex(m => m.id === d.id);
+        if (i < 0) i = M.push({id:d.id}) - 1;
+        Object.assign(M[i], {n:`${d.firstName || ""} ${d.lastName || ""}`.trim(), r:KEYS.indexOf(d.role), h:d.hours || 0, gone:false});
+        if (d.ascent && !prop) prop = {i, ...d.ascent};
+      });
+      if (["Pirámide","Ranking","Inicio"].includes(page)) {
+        const keep = ["nom","ape","car","why","why2"].map(k => [k, document.getElementById(k)?.value]);
+        render();
+        keep.forEach(([k,v]) => { const el = document.getElementById(k); if (el && v) el.value = v; });
+      }
+    }, error => alert("No se pudo cargar la pirámide: " + error.message));
+  }
+  const fail = e => alert("No se pudo guardar: " + e.message);
+  const ref = i => doc(db, "pyramidMembers", M[i].id);
+  const change = (i, fn) => runTransaction(db, async t => {
+    const d = (await t.get(ref(i))).data();
+    const data = fn(d);
+    if (data) t.update(ref(i), data);
+  }).catch(fail);
+
+  const oldClick = $("view").onclick;
+  $("view").onclick = e => {
+    const d = e.target.dataset;
+    if (d.del !== undefined) {
+      if (confirm(`¿Quitar a ${M[d.del].n} de la pirámide?`)) deleteDoc(ref(d.del)).catch(fail);
+      return;
+    }
+    if (d.m !== undefined) {
+      if (prop) note = "Primero termina la propuesta abierta.";
+      else if (M[d.m].r < 4) note = "Solo se proponen líderes de sede y monitores.";
+      else { note = ""; change(d.m, () => ({ascent:{done:0, why:[], voting:false, votes:{}, by:myUid}})); return; }
+      return render();
+    }
+    if (d.v === "add") {
+      const firstName = $("nom").value.trim(), lastName = $("ape").value.trim(), role = KEYS[$("car").value];
+      if (!firstName || !lastName) return;
+      $("nom").value = $("ape").value = "";
+      addDoc(collection(db, "pyramidMembers"), {firstName, lastName, role, hours:0, createdAt:serverTimestamp()}).catch(fail);
+      return;
+    }
+    if (d.v === "cancel") return change(prop.i, () => ({ascent:null}));
+    if (d.v === "send") {
+      const w = $("why").value.trim();
+      if (!w) return;
+      if (prop.why.some(x => x.toLowerCase() === w.toLowerCase())) { note = "El motivo debe ser diferente a los anteriores."; return render(); }
+      note = "";
+      return change(prop.i, x => x.ascent && {ascent:{...x.ascent, why:[...x.ascent.why, w], voting:true, votes:{}}});
+    }
+    if (d.v) {
+      const why = $("why2").value.trim();
+      if (d.v === "other" && !why) { note = "Escribe tu otro motivo."; return render(); }
+      note = "";
+      const i = prop.i;
+      return change(i, x => {
+        const a = x.ascent;
+        if (!a || !a.voting || a.votes[myUid] || a.by === myUid) return null;
+        const votes = {...a.votes, [myUid]: {v:d.v, why: d.v === "other" ? why : ""}};
+        const no = Object.values(votes).filter(v => v.v === "no").length;
+        const yes = Object.keys(votes).length - no;
+        if (yes >= a.done + 1) {
+          if (a.done + 1 === 3) return {ascent:null, role:KEYS[KEYS.indexOf(x.role) - 1]};
+          return {ascent:{...a, done:a.done + 1, voting:false, votes:{}}};
+        }
+        if (VOTERS - no < a.done + 1) return {ascent:null};
+        return {ascent:{...a, votes}};
+      });
+    }
+    oldClick(e);
+  };
+  $("view").onchange = e => {
+    const i = e.target.dataset.h;
+    if (i !== undefined) updateDoc(ref(i), {hours: Math.max(0, +e.target.value)}).catch(fail);
+  };
+
+  // EN LÍNEA, CALENDARIO, LIDERAZGO Y CASOS
+  let stops = [], beat = null;
+  function connectMore(user, profile) {
+    stops.forEach(f => f()); clearInterval(beat);
+    const listen = (name, list, map) => onSnapshot(collection(db, name), snap => {
+      list.length = 0;
+      snap.forEach(d => list.push({ id: d.id, ...map(d.data()) }));
+      // no borrar lo que la persona está escribiendo
+      if (!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)) render();
+    }, e => console.error(name, e.message));
+    stops = [
+      listen("reuniones", meet, d => ({ d:d.fecha, h:d.hora, type:esc(d.tipo||""), s:d.asunto||"", n:d.nota||"" })),
+      listen("casos", cases, d => ({ t:esc(d.titulo||""), x:esc(d.descripcion||""), y:esc(d.solucion||""),
+        by:{coordinador:"coo",asistente:"asi",lider_principal:"lid",supervisor:"sup"}[d.autorRol], mine:d.autorUid === user.uid }))
+    ];
+    if (profile.role !== "supervisor") stops.push(listen("liderazgo", leads, d => ({ d:d.fecha, v:(d.textos||[]).map(esc) })));
+
+    const spot = d => ({coordinador:0,asistente:1,lider_principal:2})[d.rol] ?? ({soledad:3,plaza:4,colsamiro:5})[d.sede];
+    let seen = [];
+    const paint = () => {
+      on.clear();
+      seen.forEach(d => { if (d.activo && Date.now() - (d.ultimaVez?.toMillis?.() ?? Date.now()) < 150000) on.add(spot(d)); });
+      const boxes = document.querySelectorAll("#online span");
+      boxes.forEach((b, i) => b.classList.toggle("live", on.has(i)));
+    };
+    const ping = activo => setDoc(doc(db, "presencia", user.uid), { rol: profile.role, sede: String(profile.campus || "").toLowerCase(), activo, ultimaVez: serverTimestamp() }).catch(e => console.error(e.message));
+    stops.push(onSnapshot(collection(db, "presencia"), snap => { seen = snap.docs.map(d => d.data()); paint(); }));
+    ping(true);
+    beat = setInterval(() => { ping(true); paint(); }, 60000);
+    document.getElementById("logout").addEventListener("click", () => ping(false), { capture: true, once: true });
+
+    window.nexusSave = (name, id, data) => {
+      const extra = name === "casos" && !id ? { autorUid: user.uid, autorRol: profile.role } : {};
+      (id ? updateDoc(doc(db, name, id), data) : addDoc(collection(db, name), { ...data, ...extra, createdAt: serverTimestamp() }))
+        .catch(e => alert("No se pudo guardar: " + e.message));
+      document.activeElement?.blur();
+      render();
+    };
+    window.nexusDel = (name, id) => deleteDoc(doc(db, name, id)).catch(e => alert("No se pudo eliminar: " + e.message));
+  }
+</script>
+</body>
+</html>
