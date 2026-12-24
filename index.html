@@ -215,7 +215,7 @@ function render(){
   if(sup&&(page==='Periodos'||page==='Liderazgo'))page='Inicio';
   $('online').innerHTML=people.map((p,i)=>`<span class="${on.has(i)?'live':''}" style="--k:${p[1]}">${p[0]}</span>`).join('');
   $('nav').innerHTML=Object.entries(menu).map(([g,items])=>`<h4>${g}</h4>`+items.filter(x=>!(sup&&(x==='Periodos'||x==='Liderazgo'))).map(x=>`<button class="${x===page?'on':''}">${x}</button>`).join('')).join('');
-  const views={Inicio:start,Horarios:schedules,Anuncios:announcements,Calendario:calendar,Liderazgo:leadership,Casos:caseView};
+  const views={'Pirámide':pyramid,Ranking:ranking,'Mi perfil':()=>card('Nombre completo',esc(myName)),Inicio:start,Horarios:schedules,Anuncios:announcements,Calendario:calendar,Liderazgo:leadership,Casos:caseView};
   $('view').innerHTML=views[page]?views[page]():card(page,'Próximamente. Esta sección todavía no está activa.');
 }
 $('role').onchange=()=>{msg='';cell=null;edit=null;render();};
@@ -233,17 +233,26 @@ let prop=null, note='', per='2025-3';
 const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const opts=R.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
 
+let asc=[];
 function ascent(){
-  if(!prop) return `<p>${note||'Toca un líder de sede o un monitor en la pirámide para proponer su ascenso.'}</p>`;
-  const m=M[prop.i], me=window.myUid, mineProp=prop.by===me, votes=Object.values(prop.votes||{});
-  const locks=[1,2,3].map(f=>(f<=prop.done?'🔓':'🔒')+' Filtro '+f).join(' · ');
-  let body;
-  if(prop.voting){
-    body=`<p>Motivo: ${esc(prop.why.at(-1))}</p><p>Votos a favor: ${votes.filter(v=>v.v!=='no').length} de ${prop.done+1}</p>`+votes.filter(v=>v.why).map(v=>`<p>Otro motivo: ${esc(v.why)}</p>`).join('');
-    body+=mineProp?'<p>Tú propusiste: esperas los votos de los demás.</p>':prop.votes?.[me]?'<p>Ya votaste en este filtro.</p>':`<div class="form"><input id="why2" placeholder="Si eliges Otro, escribe tu motivo"><div><button class="act" data-v="yes">A favor</button><button class="act" data-v="no">No conforme</button><button class="act" data-v="other">Otro motivo</button></div></div>`;
-  }else body=mineProp?`<div class="form"><input id="why" placeholder="Motivo del filtro ${prop.done+1}"><button class="act" data-v="send">Agregar motivo</button></div>`:'<p>Esperando el motivo de quien propuso.</p>';
-  return `<h3>Ascenso de ${esc(m.n)}</h3><p>${locks}</p>${body}<p>${note}</p>`+(mineProp||role()==='coo'?'<button class="act" data-v="cancel">Cancelar ascenso</button>':'');
+  const me=window.myUid;
+  const list=asc.map(a=>{
+    const j=M.findIndex(m=>m.id===a.monitorId);
+    if(j<0||M[j].cargo!==a.desde) return '';
+    const v=a['votos'+a.filtro]||{}, yes=Object.values(v).filter(x=>x!=='no').length, ok=yes>=a.filtro, mine=a.propuestoPor===me;
+    const b=(t,x)=>`<button class="act" data-v="${t}" data-id="${a.id}">${x}</button>`;
+    let body='';
+    if(ok&&a.filtro===3) body=b('apply','Aplicar ascenso');
+    else if(ok) body=mine?`<div class="form"><input id="w_${a.id}" placeholder="Nuevo motivo (filtro ${a.filtro+1})">${b('next','Abrir siguiente filtro')}</div>`:'<p>Esperando el nuevo motivo de quien propuso.</p>';
+    else if(!mine&&!v[me]) body=`<input class="act" id="o_${a.id}" placeholder="Si eliges otro, escribe tu motivo"><br>${b('favor','A favor')}${b('no','No conforme')}${b('otro','Otro motivo')}`;
+    const others=Object.values(a.otros||{}).map(t=>`<p>Otro motivo: ${esc(t)}</p>`).join('');
+    return `<div class="sub"><h3>Ascenso de ${esc(M[j].n)} a ${esc(a.hacia)}</h3><p>${[1,2,3].map(f=>(f<a.filtro||(f===a.filtro&&ok)?'🔓':'🔒')+' Filtro '+f).join(' · ')}</p><p>Motivo: ${esc(a.motivos[a.motivos.length-1])}</p><p>A favor: ${yes} de ${a.filtro} · No conformes: ${Object.values(v).filter(x=>x==='no').length}</p>${others}${body}${mine?'<br>'+b('cancel','Cancelar ascenso'):''}</div>`;
+  }).join('');
+  return `<h3>Ascensos</h3><p>Toca un líder de sede o un monitor en la pirámide para proponerlo.</p>${list}`;
 }
+const look=[['#4a1d75','#b77bff','coo'],['#07543a','#3ee6a0','asi'],['#3a2d08','#f4c84a','lid'],['#7d1022','#ff5b70','sup'],['#0d3f80','#4aa8ff'],['#4b5058','#c9ced6'],['#8f8f96','#ffffff']];
+const emblem=i=>`<svg viewBox="-60 -60 120 120" aria-hidden="true">${look[i][2]?symbols[look[i][2]]:ring+star(i===4?6:i===5?5:4,48,16)}</svg>`;
+const tone=i=>`--k:${look[i][0]};--g:${look[i][1]}`+(i===5?';--mid:#69707d':i===6?';--mid:#f4f4f7;--k:#c9c9d1;color:#14121a;--ink:#14121a':';--mid:initial;color:#fff;--ink:#fff');
 function pyramid(){
   const name=i=>`<b>${R[i][0]}</b><span>${M.map((m,j)=>m.r===i&&!m.gone?`<button data-m="${j}">${esc(m.n)}</button>`:'').join('')}</span>`;
   return `<div class="realm"><h2>Jerarquía</h2>${[[0],[1,2],[3],[4],[5],[6]].map((t,n)=>{const w=58+n*8.4,one=i=>`<div class="tier" style="${tone(i)}${t[1]?'':`;width:${w}%;--d:${(420/w).toFixed(2)}%`}"><div><div class="face">${emblem(i)}${name(i)}</div></div></div>`;return t[1]?`<div class="pair">${t.map(one).join('')}</div>`:one(t[0])}).join('')}</div>
@@ -253,7 +262,7 @@ function pyramid(){
 function ranking(){
   const g=[0,1,1,2,3,4,5];
   const l=M.map((m,i)=>[m,i]).filter(x=>!x[0].gone).sort((a,b)=>g[a[0].r]-g[b[0].r]||b[0].h-a[0].h);
-  return `<h3>Ranking</h3>`+l.map(([m,i],k)=>`<div class="row" style="${tone(m.r)}"><strong>${k+1}</strong><div><b>${esc(m.n)}</b><p style="color:#fff">${R[m.r][0]}</p></div><label>Horas <input type="number" min="0" data-h="${i}" value="${m.h}"></label><button class="act" data-del="${i}">Quitar</button></div>`).join('');
+  return `<h3>Ranking</h3>`+l.map(([m,i],k)=>`<div class="row" style="${tone(m.r)}"><strong>${k+1}</strong><div><b>${esc(m.n)}</b><p style="color:#fff">${R[m.r][0]}</p></div>${role()==='coo'||role()==='asi'?`<button class="act" data-del="${i}">Quitar</button>`:''}<label>Horas <input type="number" min="0" data-h="${i}" value="${m.h}"></label><button class="act" data-del="${i}">Quitar</button></div>`).join('');
 }
 function periods(){
   return ['2025-3','2026-1','2026-2','2026-3'].map(x=>`<button class="act ${x===per?'on':''}" data-p="${x}">${x}</button>`).join('')+
@@ -601,6 +610,7 @@ home.classList.add(homeRoleClasses[userRole]);
       connectSchedules();
       connectMore(user, profile);
       window.myUid = user.uid;
+      connectPyramid();
 
     } catch (error) {
       status.textContent = "No fue posible verificar el acceso.";
@@ -694,90 +704,77 @@ status.textContent = "Error: " + error.code;
   }
   import { runTransaction, updateDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-  // PIRÁMIDE, RANKING Y ASCENSOS en la colección "pyramidMembers"
-  const KEYS = ["coordinador","asistente","lider_principal","supervisor","lider_sede","destacado","regular"];
-  const VOTERS = 3; // cuentas que pueden votar además de quien propone
-  let stopPyr = null;
+  // PIRÁMIDE, RANKING Y ASCENSOS (colecciones "monitors" y "ascensos")
+  let stopPyr = [];
+  const level = c => [/^coordinador/, /^asistente/, /l[ií]der principal/, /^supervisor/, /l[ií]der de sede/, /destacado/, /regular/].findIndex(x => x.test(String(c||"").trim().toLowerCase()));
+  const paintPyr = () => {
+    if (["Pirámide","Ranking"].includes(page) && !["INPUT","SELECT"].includes(document.activeElement?.tagName)) render();
+  };
   function connectPyramid() {
-    if (stopPyr) stopPyr();
-    stopPyr = onSnapshot(collection(db, "pyramidMembers"), snap => {
-      const docs = snap.docs.map(d => ({id:d.id, ...d.data()}))
-        .sort((a,b) => (a.createdAt?.toMillis?.() ?? Date.now()) - (b.createdAt?.toMillis?.() ?? Date.now()));
-      M.forEach(m => m.gone = true);
-      prop = null;
-      docs.forEach(d => {
-        let i = M.findIndex(m => m.id === d.id);
-        if (i < 0) i = M.push({id:d.id}) - 1;
-        Object.assign(M[i], {n:`${d.firstName || ""} ${d.lastName || ""}`.trim(), r:KEYS.indexOf(d.role), h:d.hours || 0, gone:false});
-        if (d.ascent && !prop) prop = {i, ...d.ascent};
-      });
-      if (["Pirámide","Ranking","Inicio"].includes(page)) {
-        const keep = ["nom","ape","car","why","why2"].map(k => [k, document.getElementById(k)?.value]);
-        render();
-        keep.forEach(([k,v]) => { const el = document.getElementById(k); if (el && v) el.value = v; });
-      }
-    }, error => alert("No se pudo cargar la pirámide: " + error.message));
+    stopPyr.forEach(f => f());
+    stopPyr = [
+      onSnapshot(collection(db, "monitors"), snap => {
+        M.length = 0;
+        snap.forEach(x => { const d = x.data(); if (String(d.estado||"").toLowerCase() === "retirado") return;
+          M.push({id:x.id, n:`${d.nombre||""} ${d.apellido||""}`.trim(), r:level(d.cargoMonitorias), cargo:d.cargoMonitorias, h:Number(d.horasServicio)||0}); });
+        paintPyr();
+      }, e => alert("No se pudo cargar la pirámide: " + e.message)),
+      onSnapshot(collection(db, "ascensos"), snap => { asc = snap.docs.map(x => ({id:x.id, ...x.data()})); paintPyr(); }, e => console.error(e.message))
+    ];
   }
   const fail = e => alert("No se pudo guardar: " + e.message);
-  const ref = i => doc(db, "pyramidMembers", M[i].id);
-  const change = (i, fn) => runTransaction(db, async t => {
-    const d = (await t.get(ref(i))).data();
-    const data = fn(d);
-    if (data) t.update(ref(i), data);
-  }).catch(fail);
-
+  const done = () => { document.activeElement?.blur(); render(); };
+  const promote = a => updateDoc(doc(db, "monitors", a.monitorId), {cargoMonitorias:a.hacia, ultimoAscenso:a.id}).catch(fail);
   const oldClick = $("view").onclick;
-  $("view").onclick = e => {
-    const d = e.target.dataset;
+  $("view").onclick = async e => {
+    const d = e.target.dataset, me = window.myUid;
     if (d.del !== undefined) {
-      if (confirm(`¿Quitar a ${M[d.del].n} de la pirámide?`)) deleteDoc(ref(d.del)).catch(fail);
+      if (confirm(`¿Quitar a ${M[d.del].n} de la pirámide?`)) deleteDoc(doc(db, "monitors", M[d.del].id)).catch(fail);
       return;
     }
     if (d.m !== undefined) {
-      if (prop) note = "Primero termina la propuesta abierta.";
-      else if (M[d.m].r < 4) note = "Solo se proponen líderes de sede y monitores.";
-      else { note = ""; change(d.m, () => ({ascent:{done:0, why:[], voting:false, votes:{}, by:myUid}})); return; }
-      return render();
-    }
-    if (d.v === "add") {
-      const firstName = $("nom").value.trim(), lastName = $("ape").value.trim(), role = KEYS[$("car").value];
-      if (!firstName || !lastName) return;
-      $("nom").value = $("ape").value = "";
-      addDoc(collection(db, "pyramidMembers"), {firstName, lastName, role, hours:0, createdAt:serverTimestamp()}).catch(fail);
+      const m = M[d.m], next = {6:"Monitor Destacado", 5:"Líder de Sede", 4:"Supervisor de Monitores Administrativos"}[m.r];
+      if (!next) return alert("Solo se proponen líderes de sede y monitores.");
+      if (asc.some(a => a.monitorId === m.id && a.desde === m.cargo)) return alert("Ya tiene un ascenso en curso.");
+      const why = prompt(`Motivo para ascender a ${m.n}:`)?.trim();
+      if (why) addDoc(collection(db, "ascensos"), {monitorId:m.id, propuestoPor:me, desde:m.cargo, hacia:next, filtro:1, motivos:[why], votos1:{}, votos2:{}, votos3:{}, otros:{}}).catch(fail);
       return;
     }
-    if (d.v === "cancel") return change(prop.i, () => ({ascent:null}));
-    if (d.v === "send") {
-      const w = $("why").value.trim();
-      if (!w) return;
-      if (prop.why.some(x => x.toLowerCase() === w.toLowerCase())) { note = "El motivo debe ser diferente a los anteriores."; return render(); }
-      note = "";
-      return change(prop.i, x => x.ascent && {ascent:{...x.ascent, why:[...x.ascent.why, w], voting:true, votes:{}}});
+    if (d.v === "add") {
+      const nombre = $("nom").value.trim(), apellido = $("ape").value.trim();
+      if (!nombre || !apellido) return alert("Escribe nombre y apellido.");
+      addDoc(collection(db, "monitors"), {nombre, apellido, cargoMonitorias:R[$("car").value][0], estado:"Activo", horasServicio:0, fechaIngreso:serverTimestamp()}).catch(fail);
+      return done();
     }
-    if (d.v) {
-      const why = $("why2").value.trim();
-      if (d.v === "other" && !why) { note = "Escribe tu otro motivo."; return render(); }
-      note = "";
-      const i = prop.i;
-      return change(i, x => {
-        const a = x.ascent;
-        if (!a || !a.voting || a.votes[myUid] || a.by === myUid) return null;
-        const votes = {...a.votes, [myUid]: {v:d.v, why: d.v === "other" ? why : ""}};
-        const no = Object.values(votes).filter(v => v.v === "no").length;
-        const yes = Object.keys(votes).length - no;
-        if (yes >= a.done + 1) {
-          if (a.done + 1 === 3) return {ascent:null, role:KEYS[KEYS.indexOf(x.role) - 1]};
-          return {ascent:{...a, done:a.done + 1, voting:false, votes:{}}};
-        }
-        if (VOTERS - no < a.done + 1) return {ascent:null};
-        return {ascent:{...a, votes}};
-      });
+    if (d.id) {
+      const a = asc.find(x => x.id === d.id), ref = doc(db, "ascensos", d.id);
+      if (d.v === "cancel") { if (confirm("¿Cancelar este ascenso?")) deleteDoc(ref).catch(fail); return; }
+      if (d.v === "apply") return promote(a);
+      if (d.v === "next") {
+        const w = $("w_" + a.id).value.trim();
+        if (!w) return;
+        if (a.motivos.some(x => x.toLowerCase() === w.toLowerCase())) return alert("El motivo debe ser diferente.");
+        updateDoc(ref, {filtro:a.filtro + 1, motivos:[...a.motivos, w]}).catch(fail);
+        return done();
+      }
+      const data = {[`votos${a.filtro}.${me}`]: d.v};
+      if (d.v === "otro") {
+        const t = $("o_" + a.id).value.trim();
+        if (!t) return alert("Escribe tu otro motivo.");
+        data[`otros.${a.filtro}_${me}`] = t;
+      }
+      try {
+        await updateDoc(ref, data);
+        const yes = Object.values({...a["votos" + a.filtro], [me]: d.v}).filter(x => x !== "no").length;
+        if (a.filtro === 3 && yes >= 3) await promote(a);
+      } catch (error) { fail(error); }
+      return done();
     }
     oldClick(e);
   };
   $("view").onchange = e => {
     const i = e.target.dataset.h;
-    if (i !== undefined) updateDoc(ref(i), {hours: Math.max(0, +e.target.value)}).catch(fail);
+    if (i !== undefined) updateDoc(doc(db, "monitors", M[i].id), {horasServicio: Math.max(0, +e.target.value)}).catch(fail);
   };
 
   // EN LÍNEA, CALENDARIO, LIDERAZGO Y CASOS
