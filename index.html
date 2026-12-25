@@ -958,6 +958,75 @@ ranking=function(){
     return `<div class="rk" style="${tone(m.r)}"><div class="pos">${k+1}</div><svg viewBox="-24 -24 48 48"><path d="M-20-20H20V6L0 22L-20 6Z" fill="${m.r===6?'#ddd':look[m.r][0]}" stroke="${look[m.r][1]}" stroke-width="2"/>${sigil(m.r)}</svg><div><b>${esc(m.n)}</b><br><small>${R[m.r][0]}${sd&&m.sede?' de '+esc(m.sede):''}</small>${sd&&role()!=='sup'?`<br><select class="act" data-s="${i}"><option value="">Cambiar sede</option><option>Plaza</option><option>Soledad</option><option>Colsamiro</option></select>`:''}</div><div class="ctl"><label>Horas <input type="number" min="0" data-h="${i}" value="${m.h}"></label>${boss?`<button class="act" data-del="${i}">Quitar</button>`:''}</div></div>`;}).join('');
 };
 </script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* foto grande y título sin tapar */
+#xpbox .fw{margin:28px 24px}#xpbox .fw>.ava{width:150px;height:150px}
+.id i{transform:none!important;flex:none;box-shadow:none!important;clip-path:polygon(65% 0,100% 0,35% 100%,0 100%)}.id>div{min-width:0;padding-left:14px!important}.id h1{overflow-wrap:break-word}
+/* salón de jerarquías */
+.hallr,.dh{position:relative;overflow:hidden;border-radius:18px;border:2px solid var(--c);padding:18px 10px;background:radial-gradient(ellipse at 50% -10%,var(--h),#0000 55%),linear-gradient(#120a22,var(--s) 60%,#07040d)}
+.hallr>*:not(.fx),.dh>*:not(.fx){position:relative;z-index:1}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fx svg{position:absolute;bottom:0;left:0;width:100%;height:300px;opacity:.45}
+.fx i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--c);animation:sube linear infinite}
+.fx b{position:absolute;left:50%;top:-180px;width:520px;height:520px;margin-left:-260px;border-radius:50%;border:2px dashed var(--c);opacity:.2;animation:vuelta 40s linear infinite}
+.tit{text-align:center;margin-bottom:18px;font-family:Cinzel,Georgia,serif}.tit span{font-size:40px;display:block;line-height:1;color:#ffd45e;text-shadow:0 0 18px #ffb300}
+.tit h2{margin:4px 0;font:900 clamp(22px,4vw,34px) Cinzel,Georgia,serif;background:linear-gradient(#fff,var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--c))}.tit small{letter-spacing:3px}
+.rw{position:relative;margin-bottom:16px}.rw.in{animation:entra .6s both}
+.rw::before{content:"";position:absolute;inset:-5px 0;background:var(--g);filter:blur(12px);border-radius:30px;animation:late 3s ease-in-out infinite}
+.rk{margin:0!important;min-height:92px;border-block:2px solid var(--g);box-shadow:0 0 0 2px var(--g) inset,0 14px 20px #ffffff30 inset,0 -16px 22px #000b inset!important}
+.rk::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;background:radial-gradient(2px 2px at 20% 70%,#fff,#0000),radial-gradient(2px 2px at 45% 30%,var(--g),#0000),radial-gradient(3px 3px at 68% 60%,#fff,#0000),radial-gradient(2px 2px at 82% 25%,var(--g),#0000);animation:deriva 6s ease-in-out infinite alternate}
+.rk b{font:900 18px Cinzel,Georgia,serif;text-shadow:0 0 12px var(--g)}
+.rk .pos{border:3px solid #e8e8f0;box-shadow:0 0 0 3px #555a,0 0 16px var(--g);background:conic-gradient(#fff,var(--g),#333,#eee,var(--g),#222,#fff);color:#fff;font:900 24px Cinzel,serif;text-shadow:0 2px 4px #000,0 0 6px #000}
+.rk>svg{width:66px!important;height:66px!important;filter:drop-shadow(0 0 8px var(--g))}
+.rk .ctl label{color:#fff}
+/* descuentos */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stats3 div{text-align:center;padding:12px 6px;border:2px solid var(--c);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);background:linear-gradient(var(--h),#0c0714)}.stats3 b{display:block;font:900 28px Cinzel,serif}
+.pane{border:2px solid var(--c);border-radius:6px 22px;background:#0b0712ee;padding:14px;margin-bottom:16px;box-shadow:0 0 18px var(--h)}.pane h3{font-family:Cinzel,serif}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}.grid4 label{display:grid;gap:4px;font-size:13px}.grid4 select,.grid4 input,.grid4 button{width:100%;min-width:0;background:#160e22;border:1px solid var(--c);border-radius:9px;padding:10px;color:#fff}.grid4 button{background:var(--h);font-weight:700}
+.tb{width:100%;min-width:560px;border-collapse:collapse;font-size:14px}.tb th{background:var(--h)}.tb td,.tb th{border:1px solid #ffffff26;padding:9px}.tb tr:nth-child(even){background:#ffffff0c}.tb button{background:var(--s);border:1px solid var(--c);border-radius:7px;padding:5px 9px;margin:2px;color:#fff}
+.hallr .rk::after{right:14%;width:38%;height:88%;opacity:.5;clip-path:polygon(0 100%,0 70%,8% 70%,8% 45%,11% 30%,14% 45%,14% 65%,24% 65%,24% 35%,29% 8%,34% 35%,34% 60%,43% 60%,43% 40%,46% 40%,50% 0,54% 40%,57% 40%,57% 60%,66% 60%,66% 30%,71% 5%,76% 30%,76% 68%,86% 68%,86% 45%,89% 28%,92% 45%,92% 72%,100% 72%,100% 100%)}
+.fx svg{opacity:.8}
+@keyframes sube{to{transform:translateY(-900px);opacity:0}}@keyframes late{0%,100%{opacity:.12}50%{opacity:.6}}@keyframes entra{from{opacity:0;transform:translateX(-30px)}}@keyframes deriva{to{transform:translateX(28px)}}
+</style>
+<script>
+const fx=()=>{const castle=(x,h)=>`M${x} 300V${300-h}l8 0v-10h8v10h6v-30l14-34 14 34v30h6v-10h8v10h8V300Z`;
+  return `<div class="fx"><b></b><svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" fill="var(--h)">${[[0,170],[55,110],[120,60],[600,80],[665,130],[725,190]].map(c=>`<path d="${castle(...c)}"/>`).join('')}</svg>${Array.from({length:18},(_,k)=>`<i style="left:${(k*53)%100}%;animation-duration:${9+k%7}s;animation-delay:-${k}s"></i>`).join('')}</div>`;};
+let lastPage='';
+const oldRanking=ranking;
+ranking=function(){
+  const box=document.createElement('div');box.innerHTML=oldRanking();
+  const fresh=lastPage!=='Ranking';lastPage='Ranking';
+  const rows=[...box.querySelectorAll('.rk')].map((el,k)=>`<div class="rw ${fresh?'in':''}" style="${el.getAttribute('style')};animation-delay:${k*.08}s">${el.outerHTML}</div>`).join('');
+  return `<div class="hallr">${fx()}<div class="tit"><span>♛</span><h2>Ranking de Monitorías</h2><small>JERARQUÍA · DISCIPLINA · COMPROMISO</small></div>${rows}<p style="text-align:center">La casilla <b>Horas</b> corresponde a las <b>horas de servicio semanales</b>.</p></div>`;
+};
+const F={q:'',mon:'',mot:'',a:'',b:'',pg:0};
+const iso2=d=>d.split('-').map(x=>x.padStart(2,'0')).join('-');
+const nameOf=id=>M.find(m=>m.id===id)?.n||'Monitor retirado';
+function tableHtml(){
+  const all=window.ALL||[];
+  const l=all.filter(d=>{const n=nameOf(d.monitorId),f=iso2(d.dia);return n.toLowerCase().includes(F.q.toLowerCase())&&(!F.mon||d.monitorId===F.mon)&&(!F.mot||d.motivo===F.mot)&&(!F.a||f>=F.a)&&(!F.b||f<=F.b);});
+  const pages=Math.max(1,Math.ceil(l.length/8));F.pg=Math.min(F.pg,pages-1);
+  const rows=l.slice(F.pg*8,F.pg*8+8).map((d,k)=>`<tr><td>${F.pg*8+k+1}</td><td>${esc(nameOf(d.monitorId))}</td><td>${d.horas} h</td><td>${esc(d.motivo||'')}</td><td>${iso2(d.dia).split('-').reverse().join('/')}</td><td>${d.por===window.myUid?`<button data-x="dedit" data-k="${d.id}" title="Editar motivo">✎</button><button data-x="ddel" data-k="${d.id}" title="Eliminar">🗑</button>`:'—'}</td></tr>`).join('');
+  return `<div class="scroll" style="overflow-x:auto"><table class="tb"><tr><th>#</th><th>Monitor</th><th>Horas</th><th>Motivo</th><th>Fecha</th><th>Acciones</th></tr>${rows||'<tr><td colspan="6">No hay registros.</td></tr>'}</table></div><p>${l.length} registros · página ${F.pg+1} de ${pages}</p><button class="act" data-pg="-1">‹ Anterior</button><button class="act" data-pg="1">Siguiente ›</button>`;
+}
+const oldHours=hours;
+hours=function(){
+  lastPage='Descuento de horas';
+  const all=window.ALL||[], tmp=document.createElement('div');tmp.innerHTML=oldHours();
+  const form=tmp.firstElementChild, [hm,hh,hw]=['hm','hh','hw'].map(id=>form.querySelector('#'+id)?.outerHTML||'');
+  const opt=(list,sel,first)=>`<option value="">${first}</option>`+list.map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`).join('');
+  const mons=[...new Set(all.map(d=>d.monitorId))].map(i=>[i,nameOf(i)]), mots=[...new Set(all.map(d=>d.motivo))].map(m=>[m,m]);
+  return `<div class="dh">${fx()}<div class="tit"><span>🕰</span><h2>Descuento de Horas</h2><p>Tu tope: ${cap[role()]} h por monitor al día</p></div>
+<div class="stats3"><div>Descuentos registrados<b>${all.length}</b></div><div>Total de horas<b>${all.reduce((t,d)=>t+d.horas,0)} h</b></div><div>Monitores afectados<b>${mons.length}</b></div></div>
+<div class="pane"><h3>★ Registrar descuento</h3><div class="grid4"><label>Monitor${hm}</label><label>Horas a descontar${hh}</label><label>Motivo${hw}</label><button data-a="ded">Registrar</button></div><p>${msg}</p></div>
+<div class="pane"><h3>★ Historial de descuentos</h3><div class="grid4" style="margin-bottom:10px"><label>Buscar por nombre<input data-f="q" value="${esc(F.q)}"></label><label>Monitor<select data-f="mon">${opt(mons,F.mon,'Todos')}</select></label><label>Motivo<select data-f="mot">${opt(mots,F.mot,'Todos')}</select></label><label>Desde<input type="date" data-f="a" value="${F.a}"></label><label>Hasta<input type="date" data-f="b" value="${F.b}"></label></div><div id="dtable">${tableHtml()}</div></div></div>`;
+};
+const redraw=()=>{const t=document.getElementById('dtable');if(t)t.innerHTML=tableHtml();};
+document.addEventListener('input',e=>{const k=e.target.dataset?.f;if(k){F[k]=e.target.value;F.pg=0;redraw();}});
+document.addEventListener('click',e=>{const p=e.target.dataset?.pg;if(p){F.pg=Math.max(0,F.pg+ +p);redraw();}
+  const n=e.target.closest?.('#nav button');if(n&&n.textContent!==lastPage)lastPage='';},true);
+</script>
 <style>
 .xp{margin-top:10px;display:grid;gap:6px;justify-items:end}.xpr{display:flex;gap:8px;align-items:center}.xpr img{width:84px;height:84px}
 .bar{width:100%;height:9px;border-radius:9px;background:#0009;overflow:hidden}.bar i{display:block;height:100%;width:0;transform:none;box-shadow:none;background:linear-gradient(90deg,#5ee7ff,#a78bfa,#f6c453)}
@@ -1054,7 +1123,6 @@ const mine = () => {
   if (!P) return;
   if (page === "Informes") document.getElementById("view").innerHTML = reports();
   if (page === "Canjear XP") document.getElementById("view").innerHTML = shop();
-  if (page === "Descuento de horas") document.getElementById("view").insertAdjacentHTML("beforeend", `<div class="box" style="margin-top:14px"><h3>Corregir mis descuentos</h3><p>Para cambiar las horas, elimina y registra de nuevo.</p>${own.map(d => `<div class="sub">${esc(M.find(m => m.id === d.monitorId)?.n || "Monitor")}: ${d.horas} h<p>${esc(d.motivo || "")} (${d.dia})</p><button class="act" data-x="dedit" data-k="${d.id}">Editar motivo</button><button class="act" data-x="ddel" data-k="${d.id}">Eliminar</button></div>`).join("") || "<p>No has registrado descuentos.</p>"}</div>`);
 };
 const base = window.render;
 window.render = () => { base(); mine(); };
@@ -1140,6 +1208,10 @@ onAuthStateChanged(auth, async user => {
   }, quiet));
   const rate = { coordinador:30, lider_principal:10, asistente:10, supervisor:5 }[me.role] || 0;
   earn("horas", query(collection(db, "descuentos"), where("por", "==", uid)), d => (d.horas || 0) * rate);
+  stops.push(onSnapshot(collection(db, "descuentos"), s => {
+    window.ALL = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+    if (page === "Descuento de horas" && !["SELECT","INPUT"].includes(document.activeElement?.tagName)) window.render();
+  }, quiet));
   stops.push(onSnapshot(query(collection(db, "descuentos"), where("por", "==", uid)), s => { own = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0)); if (page === "Descuento de horas") window.render(); }, quiet));
   earn("informes", query(col, where("paraUid", "==", uid)), d => d.estado === "enviado" ? 100 : 0);
   earn("votos", collection(db, "ascensos"), d => [d.votos1, d.votos2, d.votos3].filter(v => v && v[uid]).length * 30);
