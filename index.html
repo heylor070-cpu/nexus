@@ -878,6 +878,87 @@ status.textContent = "Error: " + error.code;
   }
 </script>
 <style>
+.realm{background:repeating-linear-gradient(90deg,#0000 0 70px,#e7c25c22 70px 74px,#0000 74px 90px),radial-gradient(ellipse at 50% 0,#fff3,#0000 55%),linear-gradient(#1a1230,#07050d)!important;padding:16px 8px 28px!important;overflow-x:auto!important}
+.hall{min-width:max-content;display:flex;flex-direction:column;align-items:center;gap:0}
+.step{display:flex;gap:16px;justify-content:center;align-items:flex-end;padding:8px 14px 12px;min-width:var(--w);border-radius:14px 14px 4px 4px;border-top:3px solid #e7c25c;background:linear-gradient(#3a2c55,#140e22 60%,#08060f);box-shadow:0 8px 0 #050309,0 16px 20px #000a;margin-bottom:12px}
+.zone{display:grid;justify-items:center;gap:4px}.zone>h4{margin:0;padding:4px 14px;font-size:12px;border:1px solid var(--g);border-radius:4px;background:#07050dee;color:#fff;box-shadow:0 0 12px var(--g);max-width:210px}
+.seats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:620px}
+.seat{width:96px;background:none;border:0;padding:0;cursor:pointer;color:#fff;font-size:11px;filter:drop-shadow(0 0 8px var(--g))}.seat *{pointer-events:none}.seat svg{width:96px;height:118px}.seat span{display:block;background:#000c;border-radius:6px;padding:2px;overflow-wrap:anywhere}
+.rk{position:relative;display:grid;grid-template-columns:64px 54px 1fr auto;gap:10px;align-items:center;margin-bottom:14px;padding:10px 22px;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);background:linear-gradient(#ffffff55,#0000 35%,#0006),linear-gradient(100deg,var(--k),var(--mid,#0b0910) 55%,var(--k));box-shadow:0 0 0 2px var(--g) inset,0 0 22px var(--g) inset;color:var(--ink)}
+.rk::after{content:"";position:absolute;right:16%;bottom:0;width:34%;height:70%;opacity:.35;pointer-events:none;background:var(--g);clip-path:polygon(0 100%,6% 55%,12% 75%,18% 30%,24% 70%,33% 45%,40% 65%,50% 0,58% 60%,66% 35%,72% 70%,80% 20%,86% 65%,93% 48%,100% 100%)}
+.rk>*{position:relative;z-index:1}.rk svg{width:54px;height:54px}.rk .ctl{display:grid;gap:5px;justify-items:end}.rk .ctl input{width:66px;background:#000b;color:#fff;border:1px solid var(--g);border-radius:8px;padding:7px}
+.pos{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 25px Georgia,serif;color:#fff;background:radial-gradient(circle,#1b1328 55%,var(--g) 58%,#000 75%,var(--g) 78%,#0000 82%)}
+.crown{text-align:center;font:400 40px 'Great Vibes',cursive;color:#f3dcff;text-shadow:0 0 16px #b77bff;margin-bottom:12px}
+@media(max-width:700px){.rk{grid-template-columns:48px 1fr auto;padding:10px 18px}.rk>svg{display:none}.pos{width:46px;height:46px;font-size:20px}}
+.fw{position:relative;display:inline-block;margin:14px}.fw>.ava{display:block;border:0!important;box-shadow:none!important;animation:none!important}.fr{position:absolute;left:-25%;top:-25%;width:150%!important;height:150%!important;margin:0!important;pointer-events:none;overflow:visible}
+.fr .spin{animation:vuelta 9s linear infinite}.fr .flk{animation:parpa 1.1s steps(3) infinite}.fr .flo{animation:flota 2.6s ease-in-out infinite}
+@keyframes vuelta{to{transform:rotate(360deg)}}@keyframes parpa{50%{opacity:.3}}@keyframes flota{50%{transform:translateY(-6px) scale(1.04)}}
+.plate{width:min(100%,330px);height:auto;overflow:visible}.plate text{font:700 21px Georgia,serif;letter-spacing:1px}
+#view .shop{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.shop .plate{width:100%}
+</style>
+<script>
+const P2=(r,a)=>[(r*Math.sin(a*Math.PI/180)).toFixed(1),(-r*Math.cos(a*Math.PI/180)).toFixed(1)];
+const around=(n,f)=>Array.from({length:n},(_,k)=>f(k*360/n,k)).join('');
+const spark=(x,y,r,c)=>`<path d="M${x} ${y-r}Q${x} ${y} ${+x+r*.6} ${y}Q${x} ${y} ${x} ${+y+r}Q${x} ${y} ${x-r*.6} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`;
+const FR=['#f6c453','#a96bff','#cfe0ff','#ff5a2a','#5ec8ff','#ff5bbd','#ffd45e','#35e0a0','#9be7ff','#ffe9a8'];
+function frameSvg(i){
+  const c=FR[i], ring=`<circle r="68" fill="none" stroke="${c}" stroke-width="6"/><circle r="75" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>`;
+  const flame=(a,h)=>`<path d="M-9-70Q-14-84 0-${70+h}Q-2-86 10-80Q14-74 9-70Z" transform="rotate(${a})" fill="${c}"/>`;
+  const gem=(a,r)=>`<path d="M0-${r+13}L8-${r}L0-${r-9}L-8-${r}Z" transform="rotate(${a})" fill="${c}" stroke="#fff"/>`;
+  const crown=`<path d="M-24-72L-30-98L-12-84L0-108L12-84L30-98L24-72Z" fill="${c}" stroke="#fff"/>`;
+  const wing=s=>`<g transform="scale(${s},1)">${[0,1,2,3,4].map(k=>`<path d="M62 ${30-k*16}Q${96+k*3} ${20-k*20} ${100-k*2} ${-18-k*18}Q82 ${10-k*18} 58 ${14-k*16}Z" fill="#fff" stroke="${c}"/>`).join('')}</g>`;
+  const bolt=a=>`<polyline points="-4,-70 6,-82 -3,-84 8,-100" fill="none" stroke="#fff" stroke-width="3" transform="rotate(${a})"/>`;
+  const orbit=a=>`<ellipse rx="94" ry="34" fill="none" stroke="${c}" stroke-width="2" transform="rotate(${a})"/><circle cx="${P2(90,a+90)[0]}" cy="${P2(90,a+90)[1]}" r="6" fill="#fff"/>`;
+  const stars=around(14,(a,k)=>spark(...P2(k%2?92:84,a),k%2?5:9,k%3?'#fff':c));
+  const art=[
+    `${crown}<g class="flk">${around(14,a=>flame(a,20))}</g>`,
+    `<g class="spin">${around(18,(a,k)=>flame(a,k%2?28:14))}</g>${gem(0,80)}${gem(180,80)}`,
+    `<path d="M-20-80A84 84 0 1 0 60 58A70 70 0 1 1-20-80Z" fill="${c}"/><g class="flk">${stars}</g>`,
+    `<g class="flk">${around(20,(a,k)=>flame(a,k%3*9+14))}</g><g class="spin">${around(8,a=>`<circle cx="0" cy="-96" r="3" fill="#ffd45e" transform="rotate(${a})"/>`)}</g>`,
+    `<g class="flk">${around(8,a=>bolt(a))}</g><g class="spin">${around(5,a=>bolt(a+20))}</g>`,
+    `<g class="flo">${around(10,(a,k)=>gem(a,k%2?78:86))}</g>`,
+    `${wing(1)}${wing(-1)}${crown}`,
+    `<g class="spin">${around(26,a=>`<path d="M0-72Q14-86 2-96Q-10-84 0-72" transform="rotate(${a})" fill="${c}"/>`)}</g>`,
+    `<g class="spin">${orbit(20)}${orbit(-55)}</g><g class="flk">${stars}</g>`,
+    `${wing(1)}${wing(-1)}<ellipse cy="-92" rx="34" ry="9" fill="none" stroke="${c}" stroke-width="4"/><g class="spin">${stars}${orbit(0)}</g>`][i];
+  return `<svg class="fr" viewBox="-110 -110 220 220" style="filter:drop-shadow(0 0 5px ${c})">${art}${ring}</svg>`;
+}
+const PL=[['Corona Abisal','#b45bff'],['Cristal Glacial','#5ec8ff'],['Astro Dorado','#f6c453'],['Dragón Carmesí','#ff3b4e'],['Sakura','#ff8ad8'],['Órbita','#7d8bff']];
+function plate(i,name){
+  const c=PL[i][1], wave=s=>`<path class="flo" d="M40 70Q4 68 16 40Q22 62 36 48Q14 24 46 12Q34 32 56 30" fill="${c}" transform="${s?'translate(360 0) scale(-1 1)':''}"/>`;
+  const art=[
+    wave(0)+wave(1)+`<path d="M158 16L152-6L170 6L180-14L190 6L208-6L202 16Z" fill="${c}" stroke="#fff"/>`,
+    [0,1].map(s=>`<g transform="${s?'translate(360 0) scale(-1 1)':''}" fill="${c}" stroke="#fff"><path d="M46 74L8 22L38 36L30 2L58 34L64 66Z"/></g>`).join('')+spark(180,4,16,'#fff'),
+    `<ellipse cx="48" cy="45" rx="56" ry="20" fill="none" stroke="${c}" stroke-width="3" transform="rotate(-24 48 45)"/>`+spark(48,45,42,c)+spark(324,45,22,c),
+    `<path d="M70 20Q36-6 14 22L2 20L14 36Q0 66 34 80Q20 60 40 56L66 62L48 46L72 42Z" fill="${c}" stroke="#fff"/><circle class="flk" cx="34" cy="30" r="4" fill="#ffe25e"/><path d="M300 74Q352 60 340 14" fill="none" stroke="#999" stroke-width="7" stroke-dasharray="9 4"/>`,
+    [[24,22],[48,48],[20,62],[62,18]].map(([x,y])=>`<g class="flo">${around(5,a=>`<ellipse cx="${x}" cy="${y-9}" rx="6" ry="10" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`)}<circle cx="${x}" cy="${y}" r="3" fill="#fff"/></g>`).join('')+`<path d="M296 20H356M302 30H350M312 20V76M340 20V76" stroke="${c}" stroke-width="5" fill="none"/>`,
+    `<circle cx="42" cy="45" r="30" fill="${c}" opacity=".7"/><ellipse class="flk" cx="46" cy="45" rx="60" ry="17" fill="none" stroke="#7ff" stroke-width="2.5" transform="rotate(-20 46 45)"/>`+spark(326,30,30,'#fff')][i];
+  return `<svg class="plate" viewBox="-14 -18 388 112" style="filter:drop-shadow(0 0 6px ${c})"><path d="M40 20H320L345 45L320 70H40L20 45Z" fill="#07040ef2" stroke="${c}" stroke-width="3"/>${art}<text x="180" y="52" text-anchor="middle" fill="#fff" ${name.length>18?'textLength="220" lengthAdjust="spacingAndGlyphs"':''}>${esc(name)}</text></svg>`;
+}
+const SIG=[8,0,16,4,6,5,4];
+function sigil(r){
+  const c=look[r][1], art=r===1?'<path d="M4-14A15 15 0 1 0 14 7A12 12 0 0 1 4-14Z"/>':r===2?star(12,16,9)+'<circle r="7"/>':r===5?star(5,15,7):star(SIG[r]||8,16,4);
+  return `<g fill="${r===6?'#555':'#fff'}" stroke="${c}">${art}</g>`;
+}
+function throne(r){
+  const c=look[r][1], k=r===6?'#d9d9e2':look[r][0];
+  return `<svg viewBox="-50 -62 100 124"><path d="M-30 20V-34L-22-44V-30L0-60L22-30V-44L30-34V20Z" fill="${k}" stroke="#e7c25c" stroke-width="2.5"/><path d="M-22 14V-28L0-48L22-28V14Z" fill="#0004" stroke="${c}"/><g transform="translate(0 -14)">${sigil(r)}</g><path d="M-44 4H-30V44H-44ZM30 4H44V44H30Z" fill="${k}" stroke="#e7c25c" stroke-width="2"/><path d="M-32 18H32L36 34H-36Z" fill="${c}"/><path d="M-36 34H36V46H-36Z" fill="${k}" stroke="#e7c25c"/><ellipse cy="52" rx="48" ry="8" fill="#0008" stroke="${c}" stroke-width="2"/></svg>`;
+}
+const oldPyramid=pyramid;
+pyramid=function(){
+  const rest=oldPyramid();
+  const zone=r=>{const l=M.map((m,j)=>[m,j]).filter(x=>x[0].r===r&&!x[0].gone);
+    return `<div class="zone" style="${tone(r)}"><div class="seats">${(l.length?l:[[null,null]]).map(([m,j])=>`<button class="seat" ${m?`data-m="${j}"`:''}>${throne(r)}<span>${m?esc(m.n):'Vacante'}</span></button>`).join('')}</div><h4>${R[r][0]}</h4></div>`;};
+  return `<div class="realm"><h2>Jerarquía</h2><div class="hall">${[[0],[1,2],[3],[4],[5],[6]].map((t,n)=>`<div class="step" style="--w:${240+n*70}px">${t.map(zone).join('')}</div>`).join('')}</div></div>`+rest.slice(rest.indexOf('<div class="box'));
+};
+ranking=function(){
+  const g=[0,1,1,2,3,4,5], boss=role()==='coo'||role()==='asi';
+  const l=M.map((m,i)=>[m,i]).filter(x=>!x[0].gone).sort((a,b)=>g[a[0].r]-g[b[0].r]||b[0].h-a[0].h);
+  return `<div class="crown">♛ Ranking de Monitorías</div><div class="box" style="margin-bottom:16px"><p>La casilla <b>Horas</b> corresponde a las <b>horas de servicio semanales</b> de cada monitor.</p></div>`+l.map(([m,i],k)=>{const sd=m.r===3||m.r===4;
+    return `<div class="rk" style="${tone(m.r)}"><div class="pos">${k+1}</div><svg viewBox="-24 -24 48 48"><path d="M-20-20H20V6L0 22L-20 6Z" fill="${m.r===6?'#ddd':look[m.r][0]}" stroke="${look[m.r][1]}" stroke-width="2"/>${sigil(m.r)}</svg><div><b>${esc(m.n)}</b><br><small>${R[m.r][0]}${sd&&m.sede?' de '+esc(m.sede):''}</small>${sd&&role()!=='sup'?`<br><select class="act" data-s="${i}"><option value="">Cambiar sede</option><option>Plaza</option><option>Soledad</option><option>Colsamiro</option></select>`:''}</div><div class="ctl"><label>Horas <input type="number" min="0" data-h="${i}" value="${m.h}"></label>${boss?`<button class="act" data-del="${i}">Quitar</button>`:''}</div></div>`;}).join('');
+};
+</script>
+<style>
 .xp{margin-top:10px;display:grid;gap:6px;justify-items:end}.xpr{display:flex;gap:8px;align-items:center}.xpr img{width:84px;height:84px}
 .bar{width:100%;height:9px;border-radius:9px;background:#0009;overflow:hidden}.bar i{display:block;height:100%;width:0;transform:none;box-shadow:none;background:linear-gradient(90deg,#5ee7ff,#a78bfa,#f6c453)}
 #xpbox>.ava{width:124px;height:124px}.ava{width:74px;height:74px;border-radius:50%;object-fit:cover;background:#0008;display:inline-block;border:3px solid #fff6}
@@ -893,15 +974,15 @@ status.textContent = "Error: " + error.code;
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, serverTimestamp, increment, writeBatch } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const RANKS = [["Mortal",0],["Condensación de Qi",1001],["Mar Espiritual",2001],["Establecimiento de Fundación",3501],["Núcleo Dorado",6001],["Gestión Naciente",9001],["Transformación de Dirección",15001],["Corazón de Gestiones",20001],["Retorno al Vacío",25001],["Santo",35001],["Rey de Gestión",40001],["Emperador",50001],["Soberano",70001],["Ley",100001],["Eterno",125001],["Divino",170001],["Supremo",200001],["Supremo de Gestión",250001],["Trascendente",270001],["Infinito",290001]];
 const XP_MIN = 10, MAX = 300000;
 const SHOP = {
   fondo: { t:"Tu propia imagen de fondo", min:0, items:[["Fondo personal",1000]] },
-  marco: { t:"Marcos de foto", min:0, items:["Bronce","Plata","Zafiro","Jade","Amatista","Rubí","Oro Imperial","Prisma","Glacial","Celestial"].map((n,i)=>[n,[500,1000,1500,2000,3000,4000,5000,6500,8000,10000][i]]) },
+  marco: { t:"Marcos de foto", min:0, items:["Realeza","Místico","Lunar","Infernal","Eléctrico","Diamantes","Alas Reales","Naturaleza","Constelación","Celestial"].map((n,i)=>[n,[500,1000,1500,2000,3000,4000,5000,6500,8000,10000][i]]) },
   anim: { t:"Fondos animados", min:5, items:["Marea","Brasas","Bosque","Nebulosa","Amanecer","Sakura","Aurora","Arcoíris"].map((n,i)=>[n,[2000,3000,4500,6000,8000,10000,12500,15000][i]]) },
-  estilo: { t:"Estilos de nombre", min:7, items:["Neón","Degradado","Cromo","Eco","Vivo","Imperial"].map((n,i)=>[n,[3500,6000,9000,13000,18000,25000][i]]) }
+  estilo: { t:"Estilos de nombre", min:7, items:PL.map(x => x[0]).map((n,i)=>[n,[3500,6000,9000,13000,18000,25000][i]]) }
 };
 const CLS = { marco:"m", anim:"f", estilo:"e" };
 const rankOf = xp => RANKS.reduce((r, x, i) => xp >= x[1] ? i : r, 0);
@@ -913,7 +994,7 @@ const balance = () => total() - (P.gastado || 0);
 const myRank = () => Math.max(P.rango ?? rankOf(total()), rankOf(balance()));
 
 const app = getApp(), auth = getAuth(app), db = getFirestore(app);
-let uid = null, me = null, P = null, reqs = [], pick = "all", stops = [], timer = null;
+let own = [], uid = null, me = null, P = null, reqs = [], pick = "all", stops = [], timer = null;
 const ROLE = { coordinador:"Coordinador", asistente:"Asistente", lider_principal:"Líder Principal", supervisor:"Supervisor" };
 const label = d => ROLE[d.rol] + (d.rol === "supervisor" && d.sede ? " de " + d.sede[0].toUpperCase() + d.sede.slice(1) : "");
 const fail = e => alert("No se pudo completar: " + e.message);
@@ -932,13 +1013,13 @@ function header() {
   const xp = balance(), i = myRank(), next = RANKS[i+1];
   const pct = next ? Math.max(0, (xp - RANKS[i][1]) / (next[1] - RANKS[i][1]) * 100) : 100;
   const mf = P.marco != null ? "m" + P.marco : "";
-  box.innerHTML = `${P.foto ? `<img class="ava ${mf}" src="${P.foto}" alt="Foto de perfil">` : `<span class="ava ${mf}"></span>`}<div class="xpr">${badge(i)}<b>${RANKS[i][0]}</b></div><div class="bar"><i style="width:${pct}%"></i></div><small>${next ? `${next[1]-xp} XP para ${next[0]}` : "Rango máximo"} · ${xp} XP</small>`;
+  box.innerHTML = `${P.estilo != null ? plate(P.estilo, myName) : ""}<span class="fw">${P.foto ? `<img class="ava" src="${P.foto}" alt="Foto de perfil">` : '<span class="ava"></span>'}${P.marco != null ? frameSvg(P.marco) : ""}</span><div class="xpr">${badge(i)}<b>${RANKS[i][0]}</b></div><div class="bar"><i style="width:${pct}%"></i></div><small>${next ? `${next[1]-xp} XP para ${next[0]}` : "Rango máximo"} · ${xp} XP</small>`;
   const card = title.closest(".id");
   card.classList.remove(...SHOP.anim.items.map((_, k) => "f" + k));
   if (P.anim != null) card.classList.add("f" + P.anim);
   card.style.backgroundImage = P.anim == null && P.fondo && P.usarFondo ? `linear-gradient(#0006,#0006),url(${P.fondo})` : "";
   card.style.backgroundSize = "cover";
-  title.className = P.estilo != null ? "e" + P.estilo : "";
+  title.className = "";
 }
 
 function shop() {
@@ -949,7 +1030,7 @@ function shop() {
     if (myRank() < g.min) { h += `<p>🔒 Debes ser mínimo rango ${RANKS[g.min][0]} para ver esta sección.</p></div>`; continue; }
     h += `<div class="shop">` + g.items.map(([n, cost], i) => {
       const id = k + i, has = owned.includes(id), on = k === "fondo" ? P.usarFondo : P[k] === i;
-      const demo = k === "marco" ? `<span class="ava m${i}"></span>` : k === "anim" ? `<div class="demo f${i}"></div>` : k === "estilo" ? `<div class="demo"><b class="e${i}">NEXUS</b></div>` : "";
+      const demo = k === "marco" ? `<span class="fw"><span class="ava"></span>${frameSvg(i)}</span>` : k === "anim" ? `<div class="demo f${i}"></div>` : k === "estilo" ? plate(i, myName) : "";
       return `<div class="sub">${demo}<p>${n}</p><button class="act ${on ? "on" : ""}" data-x="${has ? "use" : "buy"}" data-k="${k}" data-i="${i}">${has ? (on ? "Quitar" : "Usar") : cost + " XP"}</button></div>`;
     }).join("") + `</div>${k === "fondo" && owned.includes("fondo0") ? '<p>Elegir imagen: <input type="file" accept="image/*" data-up="fondo"></p>' : ""}</div>`;
   }
@@ -973,6 +1054,7 @@ const mine = () => {
   if (!P) return;
   if (page === "Informes") document.getElementById("view").innerHTML = reports();
   if (page === "Canjear XP") document.getElementById("view").innerHTML = shop();
+  if (page === "Descuento de horas") document.getElementById("view").insertAdjacentHTML("beforeend", `<div class="box" style="margin-top:14px"><h3>Corregir mis descuentos</h3><p>Para cambiar las horas, elimina y registra de nuevo.</p>${own.map(d => `<div class="sub">${esc(M.find(m => m.id === d.monitorId)?.n || "Monitor")}: ${d.horas} h<p>${esc(d.motivo || "")} (${d.dia})</p><button class="act" data-x="dedit" data-k="${d.id}">Editar motivo</button><button class="act" data-x="ddel" data-k="${d.id}">Eliminar</button></div>`).join("") || "<p>No has registrado descuentos.</p>"}</div>`);
 };
 const base = window.render;
 window.render = () => { base(); mine(); };
@@ -1001,6 +1083,18 @@ document.addEventListener("click", async e => {
       if (confirm(`¿Canjear ${n} por ${cost} XP?`)) await updateDoc(ref, { rango:myRank(), gastado:increment(cost), tiene:[...(P.tiene||[]), k+i] });
     }
     if (x === "use") await updateDoc(ref, k === "fondo" ? { usarFondo:!P.usarFondo, anim:null } : { [k]: P[k] === +i ? null : +i });
+    if (x === "dedit") {
+      const d = own.find(o => o.id === k), t = prompt("Motivo del descuento:", d.motivo || "")?.trim();
+      if (t) await updateDoc(doc(db, "descuentos", k), { motivo:t });
+    }
+    if (x === "ddel") {
+      const d = own.find(o => o.id === k);
+      if (!confirm(`¿Eliminar este descuento de ${d.horas} h?`)) return;
+      const batch = writeBatch(db), tope = doc(db, "topes", `${uid}_${d.monitorId}_${d.dia}`);
+      batch.delete(doc(db, "descuentos", k));
+      batch.update(tope, { total:increment(-d.horas), ultimo:k });
+      await batch.commit();
+    }
     if (x === "ask") {
       const can = { coordinador:["asistente","lider_principal","supervisor"], lider_principal:["asistente","supervisor"], asistente:["lider_principal","supervisor"], supervisor:["supervisor"] }[me.role];
       const to = slots(can).filter(p => p.id && (pick === "all" || p.id === pick));
@@ -1046,6 +1140,7 @@ onAuthStateChanged(auth, async user => {
   }, quiet));
   const rate = { coordinador:30, lider_principal:10, asistente:10, supervisor:5 }[me.role] || 0;
   earn("horas", query(collection(db, "descuentos"), where("por", "==", uid)), d => (d.horas || 0) * rate);
+  stops.push(onSnapshot(query(collection(db, "descuentos"), where("por", "==", uid)), s => { own = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0)); if (page === "Descuento de horas") window.render(); }, quiet));
   earn("informes", query(col, where("paraUid", "==", uid)), d => d.estado === "enviado" ? 100 : 0);
   earn("votos", collection(db, "ascensos"), d => [d.votos1, d.votos2, d.votos3].filter(v => v && v[uid]).length * 30);
   earn("casos", query(collection(db, "casos"), where("autorUid", "==", uid)), d => d.solucion ? 60 : 0);
