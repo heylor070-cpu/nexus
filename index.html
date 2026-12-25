@@ -1044,6 +1044,28 @@ render=function(){
   v.dataset.t=page;
 };
 </script>
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@600;900&display=swap" rel="stylesheet">
+<style>
+body,button,input,select,textarea{font-family:Congenial,Philosopher,Georgia,serif!important}
+h1,h2,h3,h4,.tit h2,#view.rpg::before{font-family:Cinzel,Georgia,serif!important}
+.perm summary{cursor:pointer;font:700 16px Cinzel,serif;padding:6px 0}.perm li{margin-bottom:5px}
+.cal img{max-width:100%}
+</style>
+<script>
+const PERM={"coordinador": {"title": "Coordinador General de Monitorías", "description": "Autoridad general de las Monitorías Administrativas y Académicas.", "responsibilities": ["Dirige reuniones generales y de liderazgo", "Administra los horarios de todas las sedes", "Es el único intermediario oficial con la Encargada de Monitores en urgencias y decisiones estratégicas", "Supervisa al Líder Principal, Supervisores y Líderes de Sede", "Autoriza nombramientos, destituciones, suspensiones y remociones", "Descuenta hasta 10 horas", "Recibe informes mensuales y elabora el informe anual", "Resuelve en última instancia los conflictos"], "restrictions": ["No modifica las normas generales ni la jerarquía sin conocimiento de la Encargada de Monitores", "Mantiene confidencialidad sobre lo tratado con ella"]}, "asistente": {"title": "Asistente del Coordinador General de Monitorías", "description": "Auditoría y control operativo. Mismo nivel que el Líder Principal.", "responsibilities": ["Audita el cumplimiento en todas las sedes y reporta al Coordinador", "Exige informes y registros a Supervisores y Líderes de Sede", "Descuenta hasta 7 horas por debajo del Líder Principal, avisando al Coordinador", "Hace llamados de atención a Supervisores y Líderes de Sede", "Da seguimiento a sanciones y acuerdos", "Revisa los informes mensuales y los entrega al Coordinador"], "restrictions": ["No da órdenes ni sanciona al Líder Principal", "No suspende ni destituye sin aval del Coordinador", "No convoca reuniones oficiales sin autorización"]}, "lider_principal": {"title": "Líder Principal de Monitores Administrativos", "description": "Máxima autoridad de las Monitorías Administrativas.", "responsibilities": ["Mantiene las normas generales, con aval del Coordinador", "Supervisa a los Supervisores y Líderes de Sede", "Nombra y destituye Supervisor, Líderes de Sede y Monitores Destacados", "Descuenta hasta 8 horas", "Consolida y entrega los informes mensuales", "Resuelve conflictos complejos", "Capacita a Supervisores y Líderes de Sede"], "restrictions": ["No veta a ningún monitor ni estudiante", "Las suspensiones requieren aval anticipado del Coordinador"]}, "supervisor": {"title": "Supervisor de Monitores Administrativos", "description": "Segunda autoridad y coordinación operativa general.", "responsibilities": ["Apoya al Líder Principal en todas las sedes", "Supervisa a los Líderes de Sede y canaliza sus reportes", "Verifica horarios y turnos", "Entrevista aspirantes y les da inducción", "Entrega su informe mensual y los de los Líderes de Sede", "Descuenta hasta 6 horas", "Propone suspensiones con informe justificado"], "restrictions": ["No convoca reuniones sin un superior", "No modifica horarios ni normas sin autorización", "No suspende sin aval previo", "No puede tener relaciones sentimentales con monitores del programa"]}, "lider_sede": {"title": "Líder de Sede", "description": "Supervisión directa en su sede.", "responsibilities": ["Supervisa el funcionamiento diario y asigna tareas", "Resuelve conflictos menores", "Hace llamados de atención y descuenta hasta 4 horas", "Entrega el informe mensual de su sede", "Verifica carnet y registros de asistencia", "Coordina reemplazos de turno"], "restrictions": ["No suspende ni remueve sin autorización del Líder Principal", "No interviene en otra sede", "Máximo 5 monitores a la vez en sala"]}, "monitor_destacado": {"title": "Monitor Destacado", "description": "Reconocimiento por desempeño y referente del equipo.", "responsibilities": ["Cumple con excelencia lo del Monitor Regular", "Acompaña a los monitores nuevos", "Apoya al Supervisor de su sede", "Es candidato prioritario a Líder de Sede"], "restrictions": ["No tiene autoridad disciplinaria ni descuenta horas", "El reconocimiento puede retirarse por desempeño o conducta"]}, "monitor_regular": {"title": "Monitor Regular", "description": "Base operativa del programa.", "responsibilities": ["Atiende a los estudiantes con puntualidad", "Registra la asistencia", "Mantiene el orden del espacio", "Porta el carnet y asiste a las reuniones", "Cumple el manual"], "restrictions": ["No da órdenes a sus pares, salvo en la inducción de nuevos", "No cubre ni interviene en turnos sin autorización"]}};
+const VER={coo:[0,1,2,3,4,5,6],asi:[0,1,2,3,4,5,6],lid:[1,2,3,4,5,6],sup:[2,3,4,5,6]};
+const KEYS=['coordinador','asistente','lider_principal','supervisor','lider_sede','monitor_destacado','monitor_regular'];
+function permView(){
+  return VER[role()].map(i=>{const p=PERM[KEYS[i]];return `<details class="box perm" style="margin-bottom:12px"><summary>${p.title}</summary><p>${p.description}</p><h3>Responsabilidades</h3><ul>${p.responsibilities.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Límites</h3><ul>${p.restrictions.map(x=>`<li>${x}</li>`).join('')}</ul></details>`}).join('');
+}
+menu['Jerarquía'].push('Permisos y jerarquía');
+const beforeW=render;
+render=function(){
+  beforeW();
+  const v=$('view');
+  if(page==='Permisos y jerarquía') v.innerHTML=permView();
+};
+</script>
 <style>
 .xp{margin-top:10px;display:grid;gap:6px;justify-items:end}.xpr{display:flex;gap:8px;align-items:center}.xpr img{width:84px;height:84px}
 .bar{width:100%;height:9px;border-radius:9px;background:#0009;overflow:hidden}.bar i{display:block;height:100%;width:0;transform:none;box-shadow:none;background:linear-gradient(90deg,#5ee7ff,#a78bfa,#f6c453)}
@@ -1239,6 +1261,84 @@ onAuthStateChanged(auth, async user => {
   getDoc(ref).then(s => { const dias = s.data()?.dias || []; if (!dias.includes(hoy)) return updateDoc(ref, { dias:[...dias, hoy] }); }).catch(quiet);
   if (me.role === "coordinador") watch(col); else { watch(query(col, where("solicitadoPor", "==", uid))); watch(query(col, where("paraUid", "==", uid))); }
   timer = setInterval(() => { if (!document.hidden && P && (P.xp||0) < MAX) updateDoc(ref, { xp:(P.xp||0) + XP_MIN, xpAt:serverTimestamp() }).catch(quiet); }, 61000);
+});
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body,button,input,select,textarea{font-family:Congenial,Quicksand,sans-serif!important;font-weight:500}
+h1,h2,h3,.rk b,.tit h2{font-family:Cinzel,Georgia,serif!important}
+/* puestos del ranking sin disco */
+.rk .pos{border:0!important;box-shadow:none!important;border-radius:0;background:none!important;position:relative;font:900 40px Cinzel,serif!important;color:#fff;text-shadow:0 0 6px var(--g),0 0 18px var(--g),0 3px 0 #000!important}
+.tit+.rw .pos::before,.tit+.rw+.rw .pos::before,.tit+.rw+.rw+.rw .pos::before{content:"♛";position:absolute;top:-10px;font-size:19px;color:#ffd45e;text-shadow:0 0 8px #ffb300}
+.seatbox{display:grid;justify-items:center;gap:3px}.seatbox>.x{background:#000b;border:1px solid var(--g);border-radius:99px;color:#fff;font-size:11px;padding:3px 10px}
+.acta img{max-width:100%;border-radius:10px}.acta{border:1px solid var(--c);border-radius:10px;padding:10px;margin-top:10px}.acta p{white-space:pre-wrap}
+</style>
+<script>
+const boss=()=>role()==='coo'||role()==='asi';
+// Registrar desde el ranking
+const rk0=ranking;
+ranking=function(){
+  return rk0()+`<div class="box form" style="margin-top:16px"><h3>Registrar monitor</h3><input id="rn" placeholder="Nombre"><input id="ra" placeholder="Apellido"><select id="rc">${R.map((x,i)=>`<option value="${i}" ${i===6?'selected':''}>${x[0]}</option>`).join('')}</select><select id="rs"><option value="General">Sede: General</option><option>Plaza</option><option>Soledad</option><option>Colsamiro</option></select><input id="rh" type="number" min="0" placeholder="Horas de servicio semanales"><button class="act" data-x="regmon">Registrar</button></div>`;
+};
+// Quitar desde la pirámide
+const py0=pyramid;
+pyramid=function(){
+  const t=document.createElement('div');t.innerHTML=py0();
+  if(boss()) t.querySelectorAll('.seat[data-m]').forEach(b=>{const w=document.createElement('div');w.className='seatbox';b.replaceWith(w);w.append(b);w.insertAdjacentHTML('beforeend',`<button class="x" data-del="${b.dataset.m}">Quitar</button>`);});
+  return t.innerHTML;
+};
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const app = getApp(), db = getFirestore(app);
+let actas = [], stop = null;
+const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone:"America/Bogota" });
+const fail = e => alert("No se pudo completar: " + e.message);
+function view() {
+  const form = role() === "asi" ? `<div class="box form"><h3>Subir acta</h3><input id="at" placeholder="Título del acta"><textarea id="ax" placeholder="Contexto"></textarea><label>Fecha <input type="date" id="ad" value="${hoy()}"></label><label>Foto de evidencia <input type="file" id="af" accept="image/*"></label><input id="au" placeholder="Enlace de Google Drive (opcional)"><button class="act" data-x="acta">Subir</button></div>` : "";
+  return form + `<div class="box" style="margin-top:14px"><h3>Actas</h3>${actas.map(a => `<div class="acta"><b>${esc(a.titulo||"")}</b><br><small>${esc(a.fecha||"")}</small><p>${esc(a.contexto||"")}</p>${/^data:image\/jpeg/.test(a.foto||"") ? `<img src="${esc(a.foto)}" alt="Evidencia del acta">` : ""}${/^https:\/\//.test(a.drive||"") ? `<p><a href="${esc(a.drive)}" target="_blank" rel="noopener">Abrir en Drive</a></p>` : ""}${role() === "asi" ? `<button class="act" data-x="delacta" data-k="${a.id}">Eliminar</button>` : ""}</div>`).join("") || "<p>Todavía no hay actas.</p>"}</div>`;
+}
+const before = window.render;
+window.render = () => { before(); if (page === "Actas") document.getElementById("view").innerHTML = view(); };
+const shrink = file => new Promise((ok, no) => {
+  const img = new Image();
+  img.onload = () => { const s = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width*s; c.height = img.height*s; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .65)); };
+  img.onerror = () => no(new Error("No se pudo leer la foto."));
+  img.src = URL.createObjectURL(file);
+});
+const val = id => document.getElementById(id).value.trim();
+document.addEventListener("click", async e => {
+  const { x, k } = e.target.dataset || {};
+  try {
+    if (x === "regmon") {
+      const nombre = val("rn"), apellido = val("ra"), r = +val("rc"), sede = val("rs");
+      if (!nombre || !apellido) return alert("Escribe nombre y apellido.");
+      if ((r === 3 || r === 4) && sede === "General") return alert("Elige la sede.");
+      e.target.disabled = true;
+      await addDoc(collection(db, "monitors"), { nombre, apellido, cargoMonitorias:R[r][0], sede, horasServicio:Math.max(0, +val("rh")), estado:"Activo", fechaIngreso:serverTimestamp() });
+      alert("Monitor registrado.");
+    }
+    if (x === "acta") {
+      const titulo = val("at"), contexto = val("ax"), drive = val("au"), f = document.getElementById("af").files[0];
+      if (!titulo || !contexto) return alert("Escribe el título y el contexto.");
+      if (drive && !drive.startsWith("https://")) return alert("El enlace debe empezar por https://");
+      e.target.disabled = true;
+      const foto = f ? await shrink(f) : "";
+      if (foto.length > 900000) { e.target.disabled = false; return alert("La foto es demasiado pesada. Usa otra."); }
+      await addDoc(collection(db, "actas"), { titulo, contexto, fecha:val("ad"), drive, foto, createdAt:serverTimestamp() });
+      alert("Acta subida."); window.render();
+    }
+    if (x === "delacta" && confirm("¿Eliminar esta acta?")) await deleteDoc(doc(db, "actas", k));
+  } catch (err) { e.target.disabled = false; fail(err); }
+});
+onAuthStateChanged(getAuth(app), user => {
+  stop?.(); stop = null; actas = [];
+  if (user) stop = onSnapshot(collection(db, "actas"), s => {
+    actas = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    if (page === "Actas" && !["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)) window.render();
+  }, e => console.error(e.message));
 });
 </script>
 </body>
