@@ -1028,6 +1028,23 @@ document.addEventListener('click',e=>{const p=e.target.dataset?.pg;if(p){F.pg=Ma
   const n=e.target.closest?.('#nav button');if(n&&n.textContent!==lastPage)lastPage='';},true);
 </script>
 <style>
+#view.rpg{position:relative;overflow:hidden;isolation:isolate;border:2px solid var(--c);border-radius:18px;padding:16px 10px 28px;background:radial-gradient(ellipse at 50% 0,var(--h),#0000 420px),linear-gradient(#120a22,var(--s) 60%,#07040d)}
+#view.rpg::before{content:"✦ " attr(data-t) " ✦";display:block;text-align:center;margin-bottom:18px;font:900 clamp(22px,4vw,32px) Cinzel,Georgia,serif;color:#fff;text-shadow:0 0 14px var(--c),0 3px 0 #000}
+#view.rpg::after{content:"";position:absolute;left:0;right:0;top:0;bottom:-200px;z-index:-1;pointer-events:none;background:radial-gradient(2px 2px at 30px 40px,#fff,#0000),radial-gradient(3px 3px at 130px 120px,var(--c),#0000);background-size:170px 200px;opacity:.55;animation:asciende 14s linear infinite}
+#view.rpg .box{background:#0b0712ee;border:2px solid var(--c);border-radius:6px 22px;box-shadow:0 0 18px var(--h),0 8px 18px #000a}
+#view.rpg h3{font-family:Cinzel,Georgia,serif}
+@keyframes asciende{to{transform:translateY(-200px)}}
+</style>
+<script>
+const beforeRpg=render;
+render=function(){
+  beforeRpg();
+  const v=$('view');
+  v.classList.toggle('rpg',!['Ranking','Descuento de horas','Pirámide'].includes(page));
+  v.dataset.t=page;
+};
+</script>
+<style>
 .xp{margin-top:10px;display:grid;gap:6px;justify-items:end}.xpr{display:flex;gap:8px;align-items:center}.xpr img{width:84px;height:84px}
 .bar{width:100%;height:9px;border-radius:9px;background:#0009;overflow:hidden}.bar i{display:block;height:100%;width:0;transform:none;box-shadow:none;background:linear-gradient(90deg,#5ee7ff,#a78bfa,#f6c453)}
 #xpbox>.ava{width:124px;height:124px}.ava{width:74px;height:74px;border-radius:50%;object-fit:cover;background:#0008;display:inline-block;border:3px solid #fff6}
