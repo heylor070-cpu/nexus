@@ -877,5 +877,159 @@ status.textContent = "Error: " + error.code;
     window.nexusDel = (name, id) => deleteDoc(doc(db, name, id)).catch(e => alert("No se pudo eliminar: " + e.message));
   }
 </script>
+<style>
+.xp{margin-top:10px;display:grid;gap:6px;justify-items:end}.xpr{display:flex;gap:8px;align-items:center}.xpr svg{width:34px!important;height:34px!important;margin:0!important;animation:none!important}
+.bar{width:100%;height:9px;border-radius:9px;background:#0009;overflow:hidden}.bar i{display:block;height:100%;width:0;transform:none;box-shadow:none;background:linear-gradient(90deg,#5ee7ff,#a78bfa,#f6c453)}
+.ava{width:74px;height:74px;border-radius:50%;object-fit:cover;background:#0008;display:inline-block;border:3px solid #fff6}
+.m0{border-color:#cd7f32}.m1{border-color:#d9dde5;box-shadow:0 0 10px #fff}.m2{border:4px double #4fd1ff;box-shadow:0 0 14px #4fd1ff}.m3{border:4px dashed #7dffa8}.m4{border-color:#b77bff;box-shadow:0 0 8px #b77bff,0 0 22px #b77bff}
+.m5{border-color:#ff5b70;animation:pulso 2s infinite}.m6{border-color:#ffd45e;box-shadow:0 0 0 4px #8a6d1c,0 0 22px #ffd45e}.m7{animation:tono 5s linear infinite;border-color:#0ff;box-shadow:0 0 18px #0ff}.m8{border:5px ridge #9be7ff;animation:pulso 1.5s infinite}.m9{border:5px solid #fff;animation:tono 3s linear infinite,pulso 2s infinite;box-shadow:0 0 0 4px #ff5bd1,0 0 30px #ffd45e}
+.f0,.f1,.f2,.f3,.f4,.f5,.f6,.f7{background-size:300% 300%!important;animation:flujo 9s ease-in-out infinite alternate}
+.f0{background-image:linear-gradient(120deg,#0b1e4a,#2a7fff,#04122b)!important}.f1{background-image:linear-gradient(120deg,#3b0a0a,#ff5a2a,#240404)!important}.f2{background-image:linear-gradient(120deg,#03261a,#27d98a,#021a12)!important}.f3{background-image:linear-gradient(120deg,#22063a,#c04dff,#0d0220)!important}
+.f4{background-image:linear-gradient(120deg,#3a2a04,#ffd45e,#1b1302)!important}.f5{background-image:linear-gradient(120deg,#3a0626,#ff5bbd,#160210)!important}.f6{background-image:linear-gradient(120deg,#02222c,#5ee7ff,#3b1d6e)!important}.f7{background-image:linear-gradient(120deg,#ff5b70,#f6c453,#35d49a,#4aa8ff,#b77bff)!important}
+.e0{color:#5ee7ff;text-shadow:0 0 12px #5ee7ff!important}.e1,.e2,.e4{background:linear-gradient(90deg,#f6c453,#ff5b70);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important}.e2{background-image:linear-gradient(90deg,#fff,#8c93a6,#fff)}.e3{color:#fff;text-shadow:2px 0 #ff3b6b,-2px 0 #2bd9ff!important}.e4{background-image:linear-gradient(90deg,#5ee7ff,#a78bfa,#35d49a,#5ee7ff);background-size:200%;animation:flujo 4s linear infinite alternate}.e5{color:#ffe9a8;font-family:'Great Vibes',cursive;text-shadow:0 0 8px #ffb300,0 0 24px #ff5b00!important}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.shop .sub{text-align:center}.demo{height:60px;border-radius:8px;display:grid;place-items:center}
+@keyframes pulso{50%{box-shadow:0 0 26px currentColor,0 0 8px #fff}}@keyframes tono{to{filter:hue-rotate(360deg)}}@keyframes flujo{to{background-position:100% 100%}}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const RANKS = [["Mortal",0],["Condensación de Qi",1001],["Mar Espiritual",2001],["Establecimiento de Fundación",3501],["Núcleo Dorado",6001],["Gestión Naciente",9001],["Transformación de Dirección",15001],["Corazón de Gestiones",20001],["Retorno al Vacío",25001],["Santo",35001],["Rey de Gestión",40001],["Emperador",50001],["Soberano",70001],["Ley",100001],["Eterno",125001],["Divino",170001],["Supremo",200001],["Supremo de Gestión",250001],["Trascendente",270001],["Infinito",290001]];
+const XP_MIN = 10, MAX = 300000;
+const SHOP = {
+  fondo: { t:"Tu propia imagen de fondo", min:0, items:[["Fondo personal",1000]] },
+  marco: { t:"Marcos de foto", min:0, items:["Bronce","Plata","Zafiro","Jade","Amatista","Rubí","Oro Imperial","Prisma","Glacial","Celestial"].map((n,i)=>[n,[500,1000,1500,2000,3000,4000,5000,6500,8000,10000][i]]) },
+  anim: { t:"Fondos animados", min:5, items:["Marea","Brasas","Bosque","Nebulosa","Amanecer","Sakura","Aurora","Arcoíris"].map((n,i)=>[n,[2000,3000,4500,6000,8000,10000,12500,15000][i]]) },
+  estilo: { t:"Estilos de nombre", min:7, items:["Neón","Degradado","Cromo","Eco","Vivo","Imperial"].map((n,i)=>[n,[3500,6000,9000,13000,18000,25000][i]]) }
+};
+const CLS = { marco:"m", anim:"f", estilo:"e" };
+const rankOf = xp => RANKS.reduce((r, x, i) => xp >= x[1] ? i : r, 0);
+// Insignias propias: estrella y anillos distintos para cada rango
+const badge = i => { const c = `hsl(${(i*47)%360} 90% 70%)`, n = 3 + (i % 7);
+  const pts = Array.from({length:n*2}, (_, k) => { const a = Math.PI*k/n - Math.PI/2, d = k%2 ? 8 + (i%3)*4 : 24; return `${(Math.cos(a)*d).toFixed(1)},${(Math.sin(a)*d).toFixed(1)}`; }).join(" ");
+  return `<svg viewBox="-32 -32 64 64" aria-hidden="true" style="filter:drop-shadow(0 0 4px ${c})"><circle r="29" fill="#0009" stroke="${c}" stroke-width="2" stroke-dasharray="${i<10?"none":"6 3"}"/><polygon points="${pts}" fill="${c}"/><circle r="${3+Math.floor(i/5)}" fill="#fff"/></svg>`; };
+
+const app = getApp(), auth = getAuth(app), db = getFirestore(app);
+let uid = null, me = null, P = null, reqs = [], pick = "all", stops = [], timer = null;
+const ROLE = { coordinador:"Coordinador", asistente:"Asistente", lider_principal:"Líder Principal", supervisor:"Supervisor" };
+const label = d => ROLE[d.rol] + (d.rol === "supervisor" && d.sede ? " de " + d.sede[0].toUpperCase() + d.sede.slice(1) : "");
+const fail = e => alert("No se pudo completar: " + e.message);
+let people = [];
+
+function header() {
+  const title = document.getElementById("title"); if (!title || !P) return;
+  let box = document.getElementById("xpbox");
+  if (!box) { box = document.createElement("div"); box.id = "xpbox"; box.className = "xp"; title.parentNode.appendChild(box); }
+  const xp = P.xp || 0, i = rankOf(xp), next = RANKS[i+1];
+  const pct = next ? (xp - RANKS[i][1]) / (next[1] - RANKS[i][1]) * 100 : 100;
+  const mf = P.marco != null ? "m" + P.marco : "";
+  box.innerHTML = `${P.foto ? `<img class="ava ${mf}" src="${P.foto}" alt="Foto de perfil">` : `<span class="ava ${mf}"></span>`}<div class="xpr">${badge(i)}<b>${RANKS[i][0]}</b></div><div class="bar"><i style="width:${pct}%"></i></div><small>${next ? `${next[1]-xp} XP para ${next[0]}` : "Rango máximo"} · ${xp} XP</small>`;
+  const card = title.closest(".id");
+  card.classList.remove(...SHOP.anim.items.map((_, k) => "f" + k));
+  if (P.anim != null) card.classList.add("f" + P.anim);
+  card.style.backgroundImage = P.anim == null && P.fondo && P.usarFondo ? `linear-gradient(#0006,#0006),url(${P.fondo})` : "";
+  card.style.backgroundSize = "cover";
+  title.className = P.estilo != null ? "e" + P.estilo : "";
+}
+
+function shop() {
+  const xp = P.xp || 0, free = xp - (P.gastado || 0), owned = P.tiene || [];
+  let h = `<div class="box"><h3>Canjear XP</h3><p>Disponible: <b>${free}</b> · Total: ${xp} (ganas ${XP_MIN} XP por minuto conectado)</p><p>Foto de perfil: <input type="file" accept="image/*" data-up="foto"></p></div>`;
+  for (const [k, g] of Object.entries(SHOP)) {
+    h += `<div class="box" style="margin-top:14px"><h3>${g.t}</h3>`;
+    if (rankOf(xp) < g.min) { h += `<p>🔒 Debes ser mínimo rango ${RANKS[g.min][0]} para ver esta sección.</p></div>`; continue; }
+    h += `<div class="shop">` + g.items.map(([n, cost], i) => {
+      const id = k + i, has = owned.includes(id), on = k === "fondo" ? P.usarFondo : P[k] === i;
+      const demo = k === "marco" ? `<span class="ava m${i}"></span>` : k === "anim" ? `<div class="demo f${i}"></div>` : k === "estilo" ? `<div class="demo"><b class="e${i}">NEXUS</b></div>` : "";
+      return `<div class="sub">${demo}<p>${n}</p><button class="act ${on ? "on" : ""}" data-x="${has ? "use" : "buy"}" data-k="${k}" data-i="${i}">${has ? (on ? "Quitar" : "Usar") : cost + " XP"}</button></div>`;
+    }).join("") + `</div>${k === "fondo" && owned.includes("fondo0") ? '<p>Elegir imagen: <input type="file" accept="image/*" data-up="fondo"></p>' : ""}</div>`;
+  }
+  return h;
+}
+
+function reports() {
+  const can = { coordinador:["asistente","lider_principal","supervisor"], lider_principal:["asistente","supervisor"], asistente:["lider_principal","supervisor"] }[me.role];
+  let h = "";
+  if (can) {
+    const list = people.filter(p => p.id !== uid && can.includes(p.rol));
+    h += `<div class="box form"><h3>Solicitar informe de descuento de horas</h3><select id="rq"><option value="all">A todos</option>${list.map(p => `<option value="${p.id}" ${pick === p.id ? "selected" : ""}>${label(p)}</option>`).join("")}</select><button class="act" data-x="ask">Agregar solicitud</button><p>Solo aparecen las cuentas que ya han ingresado a la plataforma.</p></div>`;
+  }
+  return h + `<div class="box" style="margin-top:14px"><h3>Solicitudes e informes</h3>` + (reqs.map(q => `<div class="sub"><b>${esc(q.de)} pide a ${esc(q.para)}</b>` +
+    (q.estado === "enviado" ? q.informe.lineas.map(l => `<p>${esc(l.n)}: ${l.h} h</p>`).join("") + `<p><b>Total general: ${q.informe.total} h</b></p>`
+      : q.paraUid === uid ? `<br><button class="act" data-x="send" data-k="${q.id}">Aceptar y enviar informe</button>` : "<p>Pendiente de aceptar.</p>") + `</div>`).join("") || "<p>No hay solicitudes.</p>") + `</div>`;
+}
+
+const mine = () => {
+  header();
+  if (!P) return;
+  if (page === "Informes") document.getElementById("view").innerHTML = reports();
+  if (page === "Canjear XP") document.getElementById("view").innerHTML = shop();
+};
+const base = window.render;
+window.render = () => { base(); mine(); };
+menu["Principal"].push("Canjear XP");
+
+const shrink = (file, size) => new Promise((ok, no) => {
+  const img = new Image();
+  img.onload = () => { const s = Math.min(1, size / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = img.width*s; c.height = img.height*s; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .7)); };
+  img.onerror = () => no(new Error("No se pudo leer la imagen."));
+  img.src = URL.createObjectURL(file);
+});
+document.addEventListener("change", async e => {
+  if (e.target.id === "rq") pick = e.target.value;
+  const k = e.target.dataset?.up, f = e.target.files?.[0];
+  if (!k || !f) return;
+  try { await updateDoc(doc(db, "perfiles", uid), { [k]: await shrink(f, k === "foto" ? 240 : 900), ...(k === "fondo" ? { usarFondo:true, anim:null } : {}) }); } catch (err) { fail(err); }
+});
+document.addEventListener("click", async e => {
+  const { x, k, i } = e.target.dataset || {};
+  if (!x) return;
+  const ref = uid && doc(db, "perfiles", uid);
+  try {
+    if (x === "buy") {
+      const [n, cost] = SHOP[k].items[i];
+      if ((P.xp||0) - (P.gastado||0) < cost) return alert("Todavía no te alcanza la XP.");
+      if (confirm(`¿Canjear ${n} por ${cost} XP?`)) await updateDoc(ref, { gastado:increment(cost), tiene:[...(P.tiene||[]), k+i] });
+    }
+    if (x === "use") await updateDoc(ref, k === "fondo" ? { usarFondo:!P.usarFondo, anim:null } : { [k]: P[k] === +i ? null : +i });
+    if (x === "ask") {
+      const to = people.filter(p => p.id !== uid && (pick === "all" ? p.rol !== "coordinador" && !(me.role !== "coordinador" && p.rol === me.role) : p.id === pick));
+      if (!to.length) return alert("Todavía no hay cuentas para pedir el informe.");
+      for (const p of to) await addDoc(collection(db, "informes"), { solicitadoPor:uid, paraUid:p.id, de:ROLE[me.role], para:label(p), estado:"pendiente", createdAt:serverTimestamp() });
+      alert("Solicitud enviada.");
+    }
+    if (x === "send") {
+      const [d, m] = await Promise.all([getDocs(query(collection(db, "descuentos"), where("por", "==", uid))), getDocs(collection(db, "monitors"))]);
+      const names = {}, sum = {};
+      m.forEach(s => names[s.id] = `${s.data().nombre||""} ${s.data().apellido||""}`.trim());
+      d.forEach(s => sum[s.data().monitorId] = (sum[s.data().monitorId]||0) + s.data().horas);
+      const lineas = Object.entries(sum).map(([id, h]) => ({ n:names[id] || "Monitor retirado", h }));
+      await updateDoc(doc(db, "informes", k), { estado:"enviado", informe:{ lineas, total:lineas.reduce((t, l) => t + l.h, 0) }, enviadoAt:serverTimestamp() });
+    }
+  } catch (err) { fail(err); }
+});
+
+onAuthStateChanged(auth, async user => {
+  stops.forEach(f => f()); stops = []; clearInterval(timer); P = null; reqs = [];
+  if (!user) return;
+  uid = user.uid;
+  const u = await getDoc(doc(db, "users", uid));
+  if (!u.exists() || u.data().active !== true) return;
+  me = u.data();
+  const ref = doc(db, "perfiles", uid), quiet = err => console.error(err.message);
+  try { if (!(await getDoc(ref)).exists()) await setDoc(ref, { xp:0, gastado:0, tiene:[], xpAt:serverTimestamp() }); } catch (err) { quiet(err); }
+  stops.push(onSnapshot(ref, s => { if (!s.exists()) return; P = s.data(); if (page === "Canjear XP") window.render(); else header(); }, quiet));
+  stops.push(onSnapshot(collection(db, "presencia"), s => { people = s.docs.map(d => ({ id:d.id, ...d.data() })); if (page === "Informes" && document.activeElement?.tagName !== "SELECT") window.render(); }, quiet));
+  const all = new Map(), watch = q => stops.push(onSnapshot(q, s => {
+    s.docChanges().forEach(c => c.type === "removed" ? all.delete(c.doc.id) : all.set(c.doc.id, { id:c.doc.id, ...c.doc.data() }));
+    reqs = [...all.values()].sort((a, b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+    if (page === "Informes") window.render();
+  }, quiet));
+  const col = collection(db, "informes");
+  if (me.role === "coordinador") watch(col); else { watch(query(col, where("solicitadoPor", "==", uid))); watch(query(col, where("paraUid", "==", uid))); }
+  timer = setInterval(() => { if (!document.hidden && P && (P.xp||0) < MAX) updateDoc(ref, { xp:(P.xp||0) + XP_MIN, xpAt:serverTimestamp() }).catch(quiet); }, 61000);
+});
+</script>
 </body>
 </html>
