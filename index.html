@@ -131,6 +131,9 @@ nav button.on::before{content:"";display:inline-block;width:7px;height:7px;borde
 #login label{display:block;margin:14px 0 5px}#login input{width:100%;padding:13px;border-radius:10px;border:1px solid #ffffff40;background:#0008;color:#fff}
 #login button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:999px;background:var(--h);color:#fff}
 #status{text-align:center;padding:10px}#account{display:none}
+#full,#who{display:none}
+.sch{table-layout:auto;width:max-content;min-width:100%}.sch td{min-width:135px;height:58px;padding:7px}.sch th{white-space:nowrap;padding:9px}
+.sch td span{overflow-wrap:normal;line-height:1.35;padding:6px 8px;text-align:center}.sch small{display:block;color:#ffd27a;font-weight:400}
 </style>
 </head>
 <body>
@@ -163,7 +166,7 @@ nav button.on::before{content:"";display:inline-block;width:7px;height:7px;borde
 <div class="app">
 <nav id="nav"></nav>
 <main>
-<section class="id"><svg id="sym" viewBox="-60 -60 120 120" role="img" aria-label="Símbolo del cargo"></svg><i></i><div><h1 id="title"></h1><p id="full"></p></div></section>
+<section class="id"><svg id="sym" viewBox="-60 -60 120 120" role="img" aria-label="Símbolo del cargo"></svg><i></i><div><h1 id="title"></h1></div></section>
 <h2 class="label">En línea</h2>
 <div class="online" id="online"></div>
 <div id="view"></div>
@@ -198,7 +201,7 @@ const symbols={
   sup:ring+'<circle r="28" fill="#cfd0d6"/><ellipse rx="50" ry="13" transform="rotate(-20)" fill="none" stroke="#eee" stroke-width="6"/><path d="M-27 9A28 28 0 0 0 26-10" fill="none" stroke="#cfd0d6" stroke-width="5"/>'
 };
 
-const menu={'Principal':['Inicio','Mi perfil'],'Jerarquía':['Pirámide','Ranking','Periodos'],'Operación':['Horas','Suspensiones','Horarios','Calendario'],'Comunicación':['Anuncios','Actas','Informes','Liderazgo','Casos']};
+const menu={'Principal':['Inicio','Mi perfil'],'Jerarquía':['Pirámide','Ranking','Ascensos','Periodos'],'Operación':['Descuento de horas','Suspensiones','Horarios','Calendario'],'Comunicación':['Anuncios','Actas','Informes','Liderazgo','Casos']};
 const people=[[roles.coo,'#7b46b8'],[roles.asi,'#11784e'],[roles.lid,'#8a6d16'],[roles.sup+' (Soledad)','#a82034'],[roles.sup+' (Plaza)','#a82034'],[roles.sup+' (Colsamiro)','#a82034']];
 const mine={coo:0,asi:1,lid:2,sup:4};
 let page='Inicio';
@@ -215,7 +218,8 @@ function render(){
   if(sup&&(page==='Periodos'||page==='Liderazgo'))page='Inicio';
   $('online').innerHTML=people.map((p,i)=>`<span class="${on.has(i)?'live':''}" style="--k:${p[1]}">${p[0]}</span>`).join('');
   $('nav').innerHTML=Object.entries(menu).map(([g,items])=>`<h4>${g}</h4>`+items.filter(x=>!(sup&&(x==='Periodos'||x==='Liderazgo'))).map(x=>`<button class="${x===page?'on':''}">${x}</button>`).join('')).join('');
-  const views={'Pirámide':pyramid,Ranking:ranking,'Mi perfil':()=>card('Nombre completo',esc(myName)),Inicio:start,Horarios:schedules,Anuncios:announcements,Calendario:calendar,Liderazgo:leadership,Casos:caseView};
+  for(const x of [$('online'),document.querySelector('.label')]) if(x&&x.style) x.style.display=page==='Inicio'?'':'none';
+  const views={'Descuento de horas':hours,Suspensiones:suspensions,Ascensos:ascents,'Pirámide':pyramid,Ranking:ranking,'Mi perfil':profileNotes,Inicio:start,Horarios:schedules,Anuncios:announcements,Calendario:calendar,Liderazgo:leadership,Casos:caseView};
   $('view').innerHTML=views[page]?views[page]():card(page,'Próximamente. Esta sección todavía no está activa.');
 }
 $('role').onchange=()=>{msg='';cell=null;edit=null;render();};
@@ -248,7 +252,7 @@ function ascent(){
     const others=Object.values(a.otros||{}).map(t=>`<p>Otro motivo: ${esc(t)}</p>`).join('');
     return `<div class="sub"><h3>Ascenso de ${esc(M[j].n)} a ${esc(a.hacia)}</h3><p>${[1,2,3].map(f=>(f<a.filtro||(f===a.filtro&&ok)?'🔓':'🔒')+' Filtro '+f).join(' · ')}</p><p>Motivo: ${esc(a.motivos[a.motivos.length-1])}</p><p>A favor: ${yes} de ${a.filtro} · No conformes: ${Object.values(v).filter(x=>x==='no').length}</p>${others}${body}${mine?'<br>'+b('cancel','Cancelar ascenso'):''}</div>`;
   }).join('');
-  return `<h3>Ascensos</h3><p>Toca un líder de sede o un monitor en la pirámide para proponerlo.</p>${list}`;
+  return `<h3>Ascensos</h3><p>Propón un líder de sede o un monitor. Sube un nivel a la vez.</p>${list}`;
 }
 const look=[['#4a1d75','#b77bff','coo'],['#07543a','#3ee6a0','asi'],['#3a2d08','#f4c84a','lid'],['#7d1022','#ff5b70','sup'],['#0d3f80','#4aa8ff'],['#4b5058','#c9ced6'],['#8f8f96','#ffffff']];
 const emblem=i=>`<svg viewBox="-60 -60 120 120" aria-hidden="true">${look[i][2]?symbols[look[i][2]]:ring+star(i===4?6:i===5?5:4,48,16)}</svg>`;
@@ -256,13 +260,13 @@ const tone=i=>`--k:${look[i][0]};--g:${look[i][1]}`+(i===5?';--mid:#69707d':i===
 function pyramid(){
   const name=i=>`<b>${R[i][0]}</b><span>${M.map((m,j)=>m.r===i&&!m.gone?`<button data-m="${j}">${esc(m.n)}</button>`:'').join('')}</span>`;
   return `<div class="realm"><h2>Jerarquía</h2>${[[0],[1,2],[3],[4],[5],[6]].map((t,n)=>{const w=58+n*8.4,one=i=>`<div class="tier" style="${tone(i)}${t[1]?'':`;width:${w}%;--d:${(420/w).toFixed(2)}%`}"><div><div class="face">${emblem(i)}${name(i)}</div></div></div>`;return t[1]?`<div class="pair">${t.map(one).join('')}</div>`:one(t[0])}).join('')}</div>
-<div class="box">${ascent()}</div>
-<div class="box form" style="margin-top:14px"><h3>Registrar monitor</h3><input id="nom" placeholder="Nombre"><input id="ape" placeholder="Apellido"><select id="car">${opts}</select><button class="act" data-v="add">Agregar</button></div>`;
+
+<div class="box form" style="margin-top:14px"><h3>Registrar monitor</h3><input id="nom" placeholder="Nombre"><input id="ape" placeholder="Apellido"><select id="car">${opts}</select><select id="sed"><option value="General">Sede: General</option><option>Plaza</option><option>Soledad</option><option>Colsamiro</option></select><button class="act" data-v="add">Agregar</button></div>`;
 }
 function ranking(){
   const g=[0,1,1,2,3,4,5];
   const l=M.map((m,i)=>[m,i]).filter(x=>!x[0].gone).sort((a,b)=>g[a[0].r]-g[b[0].r]||b[0].h-a[0].h);
-  return `<h3>Ranking</h3>`+l.map(([m,i],k)=>`<div class="row" style="${tone(m.r)}"><strong>${k+1}</strong><div><b>${esc(m.n)}</b><p style="color:#fff">${R[m.r][0]}</p></div>${role()==='coo'||role()==='asi'?`<button class="act" data-del="${i}">Quitar</button>`:''}<label>Horas <input type="number" min="0" data-h="${i}" value="${m.h}"></label><button class="act" data-del="${i}">Quitar</button></div>`).join('');
+  return `<h3>Ranking</h3><div class="box" style="margin-bottom:16px"><p>La casilla <b>Horas</b> corresponde a las <b>horas de servicio semanales</b> de cada monitor.</p></div>`+l.map(([m,i],k)=>`<div class="row" style="${tone(m.r)}"><strong>${k+1}</strong><div><b>${esc(m.n)}</b><p style="color:#fff">${R[m.r][0]}${(m.r===3||m.r===4)&&m.sede?' de '+esc(m.sede):''}</p>${(m.r===3||m.r===4)&&role()!=='sup'?`<select class="act" data-s="${i}"><option value="">Cambiar sede</option><option>Plaza</option><option>Soledad</option><option>Colsamiro</option></select>`:''}</div>${role()==='coo'||role()==='asi'?`<button class="act" data-del="${i}">Quitar</button>`:''}<label>Horas <input type="number" min="0" data-h="${i}" value="${m.h}"></label></div>`).join('');
 }
 function periods(){
   return ['2025-3','2026-1','2026-2','2026-3'].map(x=>`<button class="act ${x===per?'on':''}" data-p="${x}">${x}</button>`).join('')+
@@ -303,7 +307,7 @@ $('view').onchange=e=>{
   if(i){M[i].h=Math.max(0,+e.target.value);render();}
 };
 
-const why=Array.from({length:10},()=>[]);
+const why=['Impuntualidad de llegada 1ra vez|No recibir justificación de ausencia 1ra vez|Código de vestimenta 1ra vez|Corrección de la hoja de firmas 1ra vez|Jugar play 1ra vez|Escribir en el grupo de WhatsApp fuera de horario 1ra vez|Entrega tardía de informes de juegos, excel y tickets (regulares y destacados) 1ra vez', 'Impuntualidad de llegada 2da vez|Equivocación en la hoja de firmas 1ra vez|Envío de excusa tardío 1ra vez|Estar en el celular durante el servicio|No portar el carnet|Interrupción en conversación de líderes 1ra vez|Mal uso de la hoja de reservas|Audífonos en la entrega de almuerzos 1ra vez|Conversar con estudiantes en la entrega de almuerzos 1ra vez|Llegar al turno y no reportarse 1ra vez|Reporte tardío entre líderes 1ra vez|Entrega tardía de informes de juegos, excel y tickets 2da vez', 'Saltarse el conducto regular 1ra vez|Código de vestimenta 2da vez|Jugar play 2da vez|Permitir daño o extravío de juegos 1ra vez (injustificado)|Desatender la puerta por jugar 1ra vez|Conversar con Bienestar injustificadamente 1ra vez|Escribir en el grupo fuera de horario 2da vez|Equivocación en la hoja de firmas 2da vez|Error en el reporte de tickets 1ra vez', 'Salir antes sin avisar al líder de sede 1ra vez|Audífonos en la entrega de almuerzos 2da vez|Conversar con estudiantes en la entrega de almuerzos 2da vez|Llegar al turno y no reportarse 2da vez|Contar situaciones internas a externos 1ra vez|Dar órdenes sin autoridad 1ra vez|Dar información privada de monitores 1ra vez|Reporte tardío entre líderes 2da vez|Entrega tardía de informes de juegos, excel y tickets 3ra vez|Impuntualidad de llegada 3ra vez', 'Saltarse el conducto regular 2da vez|Faltar a una reunión sin justificación 1ra vez|Jugar play 3ra vez*2|Conversar con Bienestar injustificadamente 2da vez|Escribir en el grupo fuera de horario 3ra vez|Equivocación en la hoja de firmas 3ra vez*2|Hablar mal de los líderes 1ra vez|Dar órdenes sin autoridad 2da vez|No recibir justificación de ausencia 2da vez*3|Acoso a personal interno o externo 1ra vez', 'Interrumpir una conversación de líderes 2da vez|Intento de coalición|Pérdida o daño del carnet|Contar situaciones internas a externos 2da vez|Prestar servicio antes sin autorización|Desatender la puerta por jugar 2da vez|Error en el reporte de tickets 2da vez|Llegar al turno y no reportarse 3ra vez*2|Divulgar horas extras regaladas (destacado) 1ra vez|Dar información privada de monitores 2da vez*2|Reporte tardío entre líderes 3ra vez|Entrega tardía de informes de líderes y supervisores 1ra vez', 'Saltarse el conducto regular 3ra vez*3|Conversar con Bienestar injustificadamente 3ra vez*2|Salir antes sin avisar al líder de sede 2da vez|Hablar mal de los líderes 2da vez|Dar órdenes sin autoridad 3ra vez*2|Acoso a personal interno o externo 2da vez*3', 'Faltar a una reunión sin justificación 2da vez|Salir antes sin avisar al líder de sede 3ra vez*3|No recibir justificación de ausencia 3ra vez*5|Ser cómplice de un PQR a Bienestar*4|Entrega tardía de informes de líderes y supervisores 2da vez|Llevar a cabo una coalición|Contar situaciones internas a externos 3ra vez*4|Dar información privada de monitores 3ra vez (expulsión)', 'Poner quejas a la encargada sin autorización del proceso 1ra vez|Hablar mal de los líderes 3ra vez*2|Acoso a personal interno o externo 3ra vez (expulsión)', 'Escalar una situación interna a la jefatura*5|Llevar a cabo un PQR*5|Poner quejas a la encargada sin autorización 2da vez*3|Entrega tardía de informes mensuales de líderes y supervisores|No recibir justificación de ausencia 4ta vez (expulsión)'].map(x=>x.split('|'));
 const cap={coo:10,asi:7,lid:8,sup:6}, me={coo:0,asi:1,lid:2,sup:3};
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const today=()=>iso(new Date());
@@ -323,7 +327,7 @@ function suspensions(){
   const boss=role()!=='sup', now=today();
   const item=(x,k)=>`<div class="sub">${esc(M[x.i].n)} (${R[M[x.i].r][0]})<p>${esc(x.t)}. Hasta ${x.end}</p>${x.p?'<b class="lock">Pendiente de aprobación</b>'+(boss?`<br><button class="act" data-a="ok" data-k="${k}">Aprobar</button><button class="act" data-a="no" data-k="${k}">Rechazar</button>`:''):''}</div>`;
   const list=f=>susp.map((x,k)=>f(x)?item(x,k):'').join('')||'<p>Ninguna.</p>';
-  return `<div class="box form"><h3>${boss?'Registrar':'Sugerir'} suspensión</h3>${sel('sm',targets())}${sel('sw',['Incumplimiento de turno','Falta de respeto','Incumplimiento de normas','Otro'].map(x=>[x,x]))}<input id="so" placeholder="Si es otro, escribe el motivo">${sel('sd',[[2,'2 días'],[3,'3 días'],[4,'4 días'],[7,'1 semana']])}<label>Hasta <input type="date" id="se" value="${end(2)}"></label><button class="act" data-a="sus">${boss?'Registrar':'Sugerir'}</button><p>${msg}</p></div>
+  return `<div class="box form"><h3>${boss?'Registrar':'Sugerir'} suspensión</h3>${sel('sm',targets())}${sel('sw',['Incumplimiento de turno','Falta de respeto','Incumplimiento de normas','Otro'].map(x=>[x,x]))}<input id="so" placeholder="Si es otro, escribe el motivo">${sel('sd',[[2,'2 días'],[3,'3 días'],[4,'4 días'],[5,'1 semana']])}<label>Hasta <input type="date" id="se" value="${end(2)}"></label><button class="act" data-a="sus">${boss?'Registrar':'Sugerir'}</button><p>${msg}</p></div>
 <div class="box" style="margin-top:14px"><h3>Pendientes</h3>${list(x=>x.p)}</div><div class="box" style="margin-top:14px"><h3>Suspendidos actualmente</h3>${list(x=>!x.p&&x.end>now)}</div><div class="box" style="margin-top:14px"><h3>Historial cumplido</h3>${list(x=>!x.p&&x.end<=now)}</div>`;
 }
 const sedes={Soledad:['#3a070c','#ff5b68',18],Plaza:['#06183a','#5b9dff',18],Colsamiro:['#052a17','#48e090',16]};
@@ -331,7 +335,7 @@ const days=['Lunes','Martes','Miércoles','Jueves','Viernes'];
 function schedules(){
   const [k,g,last]=sedes[sede];
   let t='<tr><th>Hora</th>'+days.map(d=>`<th>${d}</th>`).join('')+'</tr>';
-  for(let h=8;h<last;h++) t+=`<tr><th>${h}:00 a ${h+1}:00</th>`+days.map((d,n)=>{const id=sede+'|'+n+'|'+h;return `<td data-a="cell" data-k="${id}">${(sch[id]||[]).map(x=>`<span>${esc(x)}</span>`).join('')||'+'}</td>`}).join('')+'</tr>';
+  for(let h=8;h<last;h++) t+=`<tr><th>${h}:00 a ${h+1}:00${({Soledad:[11,12,13],Plaza:[11,12],Colsamiro:[11,12]})[sede].includes(h)?'<small>Almuerzo</small>':''}</th>`+days.map((d,n)=>{const id=sede+'|'+n+'|'+h;return `<td data-a="cell" data-k="${id}">${(sch[id]||[]).map(x=>`<span>${esc(x)}</span>`).join('')||'+'}</td>`}).join('')+'</tr>';
   let form='';
   if(cell){const [,n,h]=cell.split('|'),l=sch[cell]||[];
     form=`<div class="box form"><h3>${days[n]}, ${h}:00 a ${+h+1}:00</h3>${l.map((x,i)=>`<div>${esc(x)} <button class="act" data-a="edit" data-k="${i}">Editar</button><button class="act" data-a="del" data-k="${i}">Eliminar</button></div>`).join('')}${l.length<5||ed!==null?`<input id="sn" placeholder="Nombre y apellido" value="${ed===null?'':esc(l[ed]||'')}"><button class="act" data-a="add">${ed===null?'Agregar':'Guardar cambio'}</button>`:'<p>Bloque completo (5 de 5).</p>'}</div>`;}
@@ -352,24 +356,17 @@ $('view').onclick=e=>{
   if(!el) return base(e);
   const a=el.dataset.a,k=el.dataset.k,v=id=>$(id).value.trim();
   msg='';
-  if(a==='ded'){
-    if(!v('hm')) return;
-    const i=+v('hm'),h=+v('hh'),raw=why[h-1][+v('hw')];
-    if(h>left(i)) msg=`Hoy solo te quedan ${left(i)} h para este monitor.`;
-    else{
-      const t=raw.replace(/\*\d/,''),n=raw.match(/\*(\d)/);
-      ded.push({i,h,t,by:role(),d:today()});
-      if(n) susp.push({i,t,end:end(+n[1]),p:role()==='sup'});
-      msg='Descuento registrado.'+(n?' Este motivo también genera suspensión.':'');
-    }
+  if(a==='ded'&&v('hm')&&window.nexusDed){
+    const h=+v('hh'),raw=why[h-1][+v('hw')],n=raw.match(/\*(\d)/);
+    return nexusDed(M[+v('hm')],h,raw.replace(/\*\d/,''),n?end(+n[1]):null);
   }
   if(a==='sus'){
     const t=v('sw')==='Otro'?v('so'):v('sw');
     if(!v('sm')||!t||!v('se')){msg='Completa monitor, motivo y fecha.';}
-    else susp.push({i:+v('sm'),t,end:v('se'),p:role()==='sup'});
+    else return nexusSus(M[+v('sm')],t,v('se'));
   }
-  if(a==='ok') susp[k].p=false;
-  if(a==='no') susp.splice(k,1);
+  if(a==='ok') return nexusOk(susp[k].id);
+  if(a==='no') return nexusDel('suspensiones',susp[k].id);
   if(a==='sede'){sede=k;cell=null;ed=null;}
   if(a==='cell'){cell=k;ed=null;}
   if(a==='add'&&v('sn')&&window.nexusSch){
@@ -443,11 +440,21 @@ let myName='';
 function startApp(k,n,campus){
   $('role').value=k;myName=n;
   mine.sup={soledad:3,plaza:4,colsamiro:5}[campus]??4;
-  $('who').textContent=$('full').textContent=n;
+  $('who').textContent=/^(coordinador|asistente|l[ií]der|supervisor)/i.test(n)?'':n;
   page='Inicio';$('role').onchange();
 }
 const start=()=>`<div class="two">${card('Próximas reuniones',meet.filter(x=>x.d>=today()).map(x=>`${x.d}, ${x.h}: ${esc(x.s)}`).join('<br>')||'No hay reuniones agendadas.')}${card('Últimos anuncios',ads.slice(-3).reverse().map(x=>x.t).join('<br>')||'No hay anuncios.')}</div>`;
 const on=new Set();
+function ascents(){
+  const c=M.map((m,i)=>[i,esc(m.n)+' ('+R[m.r][0]+')',m.r]).filter(x=>x[2]>3);
+  return `<div class="box form"><h3>Nueva propuesta</h3>${sel('am',c)}<input id="aw" placeholder="Motivo del ascenso"><button class="act" data-v="propose">Agregar propuesta</button></div><div class="box" style="margin-top:14px">${ascent()}</div>`;
+}
+let notes=[],editNote=null;
+function profileNotes(){
+  const n=notes.find(x=>x.id===editNote);
+  return `<div class="box"><h3>${esc(myName)}</h3></div><div class="box form" style="margin-top:14px"><h3>Mis notas privadas</h3><textarea id="nt" placeholder="Escribe una nota">${n?esc(n.texto):''}</textarea><button class="act" data-v="note">${n?'Guardar cambios':'Guardar nota'}</button></div>`+
+  notes.map(x=>`<div class="box" style="margin-top:14px"><p style="white-space:pre-wrap">${esc(x.texto)}</p><button class="act" data-v="noteEdit" data-n="${x.id}">Editar</button><button class="act" data-v="noteDel" data-n="${x.id}">Eliminar</button></div>`).join('');
+}
 const prev=$('view').onclick;
 $('view').onclick=e=>{
   const el=e.target.closest('[data-a]');
@@ -648,7 +655,7 @@ status.textContent = "Error: " + error.code;
     });
 
   document.getElementById("logout").addEventListener("click", async () => {
-    if (auth) { await signOut(auth); location.reload(); }
+    if (auth) { await window.goOffline?.(); await signOut(auth); location.reload(); }
   });
 
   // ANUNCIOS conectados a la colección "announcements"
@@ -708,15 +715,54 @@ status.textContent = "Error: " + error.code;
   let stopPyr = [];
   const level = c => [/^coordinador/, /^asistente/, /l[ií]der principal/, /^supervisor/, /l[ií]der de sede/, /destacado/, /regular/].findIndex(x => x.test(String(c||"").trim().toLowerCase()));
   const paintPyr = () => {
-    if (["Pirámide","Ranking"].includes(page) && !["INPUT","SELECT"].includes(document.activeElement?.tagName)) render();
+    if (["Pirámide","Ranking","Ascensos","Mi perfil","Suspensiones","Descuento de horas","Inicio"].includes(page) && !["INPUT","SELECT","TEXTAREA"].includes(document.activeElement?.tagName)) render();
   };
+  let rawD = [], rawS = [];
+  const roleKey = {coordinador:"coo",asistente:"asi",lider_principal:"lid",supervisor:"sup"};
+  const idx = id => M.findIndex(m => m.id === id);
+  function sync() {
+    ded.length = 0; susp.length = 0;
+    rawD.forEach(d => { const i = idx(d.monitorId); if (i >= 0) ded.push({i, h:d.horas, t:esc(d.motivo||""), by:roleKey[d.porRol], d:d.dia}); });
+    rawS.forEach(d => { const i = idx(d.monitorId); if (i >= 0) susp.push({id:d.id, i, t:d.motivo||"", end:d.hasta, p:d.estado === "pendiente"}); });
+  }
   function connectPyramid() {
     stopPyr.forEach(f => f());
+    const me = window.myUid;
+    const myRole = async () => (await getDoc(doc(db, "users", me))).data().role;
+    window.nexusDed = async (m, horas, motivo, hasta) => {
+      try {
+        const porRol = await myRole(), t = new Date(Date.now() - 5*3600e3);
+        const dia = `${t.getUTCFullYear()}-${t.getUTCMonth()+1}-${t.getUTCDate()}`;
+        const tope = doc(db, "topes", `${me}_${m.id}_${dia}`), ref = doc(collection(db, "descuentos"));
+        const max = {coordinador:10, lider_principal:8, asistente:7, supervisor:6}[porRol];
+        await runTransaction(db, async x => {
+          const total = ((await x.get(tope)).data()?.total || 0);
+          if (total + horas > max) throw new Error(`Hoy solo te quedan ${max - total} h para ${m.n}.`);
+          x.set(ref, {por:me, porRol, monitorId:m.id, horas, motivo, dia, createdAt:serverTimestamp()});
+          x.set(tope, {total:total + horas, ultimo:ref.id});
+        });
+        if (hasta) await window.nexusSus(m, motivo, hasta);
+        alert("Descuento registrado." + (hasta ? " También genera suspensión." : ""));
+      } catch (e) { fail(e); }
+      done();
+    };
+    window.nexusSus = async (m, motivo, hasta) => {
+      const estado = (await myRole()) === "supervisor" ? "pendiente" : "activa";
+      await addDoc(collection(db, "suspensiones"), {monitorId:m.id, motivo, hasta, estado, creadoPor:me, createdAt:serverTimestamp()}).catch(fail);
+      done();
+    };
+    window.nexusOk = id => updateDoc(doc(db, "suspensiones", id), {estado:"activa"}).catch(fail);
+    const bad = e => console.error(e.message);
     stopPyr = [
+      onSnapshot(collection(db, "descuentos"), snap => { rawD = snap.docs.map(x => x.data()); sync(); paintPyr(); }, bad),
+      onSnapshot(collection(db, "suspensiones"), snap => { rawS = snap.docs.map(x => ({id:x.id, ...x.data()})); sync(); paintPyr(); }, bad),
+      onSnapshot(collection(db, "notas", me, "items"), snap => { notes = snap.docs.map(x => ({id:x.id, ...x.data()})); paintPyr(); }, bad),
       onSnapshot(collection(db, "monitors"), snap => {
         M.length = 0;
         snap.forEach(x => { const d = x.data(); if (String(d.estado||"").toLowerCase() === "retirado") return;
-          M.push({id:x.id, n:`${d.nombre||""} ${d.apellido||""}`.trim(), r:level(d.cargoMonitorias), cargo:d.cargoMonitorias, h:Number(d.horasServicio)||0}); });
+          M.push({id:x.id, n:`${d.nombre||""} ${d.apellido||""}`.trim(), r:level(d.cargoMonitorias), sede:d.sede==="General"?"":d.sede||"", cargo:d.cargoMonitorias, h:Number(d.horasServicio)||0}); });
+        for (let i = M.length - 1; i >= 0; i--) if (M[i].r < 0) M.splice(i, 1);
+        sync();
         paintPyr();
       }, e => alert("No se pudo cargar la pirámide: " + e.message)),
       onSnapshot(collection(db, "ascensos"), snap => { asc = snap.docs.map(x => ({id:x.id, ...x.data()})); paintPyr(); }, e => console.error(e.message))
@@ -732,18 +778,27 @@ status.textContent = "Error: " + error.code;
       if (confirm(`¿Quitar a ${M[d.del].n} de la pirámide?`)) deleteDoc(doc(db, "monitors", M[d.del].id)).catch(fail);
       return;
     }
-    if (d.m !== undefined) {
-      const m = M[d.m], next = {6:"Monitor Destacado", 5:"Líder de Sede", 4:"Supervisor de Monitores Administrativos"}[m.r];
-      if (!next) return alert("Solo se proponen líderes de sede y monitores.");
+    if (d.m !== undefined) { page = "Ascensos"; render(); return; }
+    if (d.v === "note") {
+      const texto = $("nt").value.trim(); if (!texto) return;
+      const col = collection(db, "notas", me, "items");
+      (editNote ? updateDoc(doc(col, editNote), {texto}) : addDoc(col, {texto, createdAt:serverTimestamp()})).catch(fail);
+      editNote = null; return done();
+    }
+    if (d.v === "noteEdit") { editNote = d.n; render(); return; }
+    if (d.v === "noteDel") { if (confirm("¿Eliminar esta nota?")) deleteDoc(doc(db, "notas", me, "items", d.n)).catch(fail); return; }
+    if (d.v === "propose") {
+      const m = M[$("am").value], why = $("aw").value.trim();
+      if (!m || !why) return alert("Elige el monitor y escribe el motivo.");
+      const next = {6:"Monitor Destacado", 5:"Líder de Sede", 4:"Supervisor de Monitores Administrativos"}[m.r];
       if (asc.some(a => a.monitorId === m.id && a.desde === m.cargo)) return alert("Ya tiene un ascenso en curso.");
-      const why = prompt(`Motivo para ascender a ${m.n}:`)?.trim();
-      if (why) addDoc(collection(db, "ascensos"), {monitorId:m.id, propuestoPor:me, desde:m.cargo, hacia:next, filtro:1, motivos:[why], votos1:{}, votos2:{}, votos3:{}, otros:{}}).catch(fail);
-      return;
+      addDoc(collection(db, "ascensos"), {monitorId:m.id, propuestoPor:me, desde:m.cargo, hacia:next, filtro:1, motivos:[why], votos1:{}, votos2:{}, votos3:{}, otros:{}}).catch(fail);
+      return done();
     }
     if (d.v === "add") {
       const nombre = $("nom").value.trim(), apellido = $("ape").value.trim();
       if (!nombre || !apellido) return alert("Escribe nombre y apellido.");
-      addDoc(collection(db, "monitors"), {nombre, apellido, cargoMonitorias:R[$("car").value][0], estado:"Activo", horasServicio:0, fechaIngreso:serverTimestamp()}).catch(fail);
+      addDoc(collection(db, "monitors"), {nombre, apellido, cargoMonitorias:R[$("car").value][0], sede:$("sed").value, estado:"Activo", horasServicio:0, fechaIngreso:serverTimestamp()}).catch(fail);
       return done();
     }
     if (d.id) {
@@ -773,6 +828,8 @@ status.textContent = "Error: " + error.code;
     oldClick(e);
   };
   $("view").onchange = e => {
+    const j = e.target.dataset.s;
+    if (j !== undefined && e.target.value) updateDoc(doc(db, "monitors", M[j].id), {sede:e.target.value}).catch(fail);
     const i = e.target.dataset.h;
     if (i !== undefined) updateDoc(doc(db, "monitors", M[i].id), {horasServicio: Math.max(0, +e.target.value)}).catch(fail);
   };
@@ -806,7 +863,9 @@ status.textContent = "Error: " + error.code;
     stops.push(onSnapshot(collection(db, "presencia"), snap => { seen = snap.docs.map(d => d.data()); paint(); }));
     ping(true);
     beat = setInterval(() => { ping(true); paint(); }, 60000);
-    document.getElementById("logout").addEventListener("click", () => ping(false), { capture: true, once: true });
+    window.goOffline = () => { clearInterval(beat); return ping(false); };
+    window.onpagehide = () => ping(false);
+    document.onvisibilitychange = () => ping(!document.hidden);
 
     window.nexusSave = (name, id, data) => {
       const extra = name === "casos" && !id ? { autorUid: user.uid, autorRol: profile.role } : {};
