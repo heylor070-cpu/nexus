@@ -1569,5 +1569,6 @@ ranking=function(){
 <div class="fp"><h3 style="left:23.01%;top:15.23%;width:54.79%;height:7.50%">✦ Registrar monitor ✦</h3><input id="rn" style="${P[0]}" placeholder="Nombre" aria-label="Nombre"><input id="ra" style="${P[1]}" placeholder="Apellido" aria-label="Apellido"><select id="rc" style="${P[2]}" aria-label="Cargo">${R.map((x,i)=>`<option value="${i}" ${i===6?'selected':''}>${x[0]}</option>`).join('')}</select><select id="rs" style="${P[3]}" aria-label="Sede"><option value="General">Sede: General</option><option>Plaza</option><option>Soledad</option><option>Colsamiro</option></select><input id="rh" type="number" min="0" style="${P[4]}" placeholder="Horas de servicio semanales" aria-label="Horas"><button data-x="regmon" style="left:33.70%;top:83.41%;width:32.88%;height:13.64%">Registrar</button></div></div>`;
 };
 </script>
+<style>.fp button[data-x="regmon"]{left:33.7%!important;width:32.88%!important;right:auto!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;text-align:center!important;transform:none!important}</style>
 </body>
 </html>
