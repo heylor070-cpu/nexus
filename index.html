@@ -1907,5 +1907,20 @@ body.plz .hcard div{background:none!important;left:39%!important;font-size:12px;
   };
 })();
 </script>
+<script>
+// Líder Principal: puede quitar monitores (no a coordinador, asistente ni líder)
+(()=>{
+  const add=(base,sel,place)=>function(){
+    const t=document.createElement('div');t.innerHTML=base();
+    if(role()==='lid')t.querySelectorAll(sel).forEach(el=>{
+      const i=el.dataset.m??el.dataset.h,box=place(el);
+      if(M[i]&&M[i].r>2&&!box.querySelector('[data-del]'))box.insertAdjacentHTML('beforeend',`<button class="act quita" data-del="${i}">Quitar</button>`);
+    });
+    return t.innerHTML;
+  };
+  pyramid=add(pyramid,'button.ficha[data-m]',b=>b.closest('.celw'));
+  ranking=add(ranking,'.rl input[data-h]',e=>e.closest('.ho'));
+})();
+</script>
 </body>
 </html>
